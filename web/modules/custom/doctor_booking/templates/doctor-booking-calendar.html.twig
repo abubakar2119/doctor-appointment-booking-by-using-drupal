@@ -1,0 +1,121 @@
+{#
+/**
+ * @file
+ * Doctor calendar: a week time grid or a month overview.
+ *
+ * Available variables:
+ * - mode: "week" or "month".
+ * - period: The date range shown, e.g. "21 Dec - 27 Dec 2026" or "December 2026".
+ * - doctor: Name of the doctor.
+ * - nav: URLs: prev, next, today, week, month.
+ * - week: (week mode) grid with hour labels and seven days, see CalendarBuilder.
+ * - month: (month mode) weekday labels and weeks of day cells.
+ * - legend: Appointment statuses [status, label].
+ *
+ * Positions inside the week grid are minutes from the top; the stylesheet turns
+ * them into pixels.
+ */
+#}
+<div class="dbk-cal dbk-cal--{{ mode }}">
+
+  <div class="dbk-cal__toolbar">
+    <div class="dbk-cal__group" role="group" aria-label="{{ 'Change period'|t }}">
+      <a class="dbk-cal__btn" href="{{ nav.prev }}" rel="prev">{{ 'Previous'|t }}</a>
+      <a class="dbk-cal__btn" href="{{ nav.today }}">{{ 'Today'|t }}</a>
+      <a class="dbk-cal__btn" href="{{ nav.next }}" rel="next">{{ 'Next'|t }}</a>
+    </div>
+    <h2 class="dbk-cal__title">{{ period }}</h2>
+    <div class="dbk-cal__group" role="group" aria-label="{{ 'Calendar view'|t }}">
+      <a class="dbk-cal__btn{{ mode == 'week' ? ' is-active' : '' }}" href="{{ nav.week }}"{% if mode == 'week' %} aria-current="true"{% endif %}>{{ 'Week'|t }}</a>
+      <a class="dbk-cal__btn{{ mode == 'month' ? ' is-active' : '' }}" href="{{ nav.month }}"{% if mode == 'month' %} aria-current="true"{% endif %}>{{ 'Month'|t }}</a>
+    </div>
+  </div>
+
+  {% if mode == 'week' %}
+    <div class="dbk-cal__scroll">
+      <div class="dbk-cal__week" style="--span: {{ week.grid.span }}">
+        <div class="dbk-cal__corner"></div>
+        {% for day in week.days %}
+          <div class="dbk-cal__dayhead{{ day.is_today ? ' is-today' : '' }}">
+            <span class="dbk-cal__dayname">{{ day.label }}</span>
+            <span class="dbk-cal__daynum">{{ day.day }}</span>
+          </div>
+        {% endfor %}
+
+        <div class="dbk-cal__axis" aria-hidden="true">
+          {% for hour in week.grid.hours %}
+            <span class="dbk-cal__hour" style="--top: {{ hour.top }}">{{ hour.label }}</span>
+          {% endfor %}
+        </div>
+
+        {% for day in week.days %}
+          <div class="dbk-cal__day{{ day.is_today ? ' is-today' : '' }}" role="group" aria-label="{{ day.label }} {{ day.day }}">
+            {% for box in day.working %}
+              <div class="dbk-cal__working" style="--top: {{ box.top }}; --h: {{ box.height }}"></div>
+            {% endfor %}
+            {% for box in day.off %}
+              <div class="dbk-cal__off" style="--top: {{ box.top }}; --h: {{ box.height }}" title="{{ 'Time off'|t }}"></div>
+            {% endfor %}
+            {% for appt in day.appointments %}
+              <a class="dbk-cal__appt dbk-cal__appt--{{ appt.status }}" href="{{ appt.url }}"
+                 style="--top: {{ appt.top }}; --h: {{ appt.height }}"
+                 title="{{ appt.time_range }} {{ appt.patient }} ({{ appt.status_label }})">
+                <span class="dbk-cal__appt-patient">{{ appt.patient }}</span>
+                <span class="dbk-cal__appt-meta"><span class="dbk-cal__appt-time">{{ appt.time }}</span> {{ appt.status_label }}</span>
+              </a>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% else %}
+    <div class="dbk-cal__scroll">
+      <table class="dbk-cal__month">
+        <caption class="visually-hidden">{{ period }}</caption>
+        <thead>
+          <tr>
+            {% for label in month.weekdays %}
+              <th scope="col">{{ label }}</th>
+            {% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for week_row in month.weeks %}
+            <tr>
+              {% for cell in week_row %}
+                <td class="dbk-cal__cell{{ cell.in_month ? '' : ' is-outside' }}{{ cell.is_today ? ' is-today' : '' }}">
+                  <a class="dbk-cal__celldate" href="{{ cell.url }}" title="{{ 'Show this week'|t }}">{{ cell.day }}</a>
+                  {% if cell.appointments %}
+                    <ul class="dbk-cal__chips">
+                      {% for appt in cell.appointments|slice(0, 3) %}
+                        <li>
+                          <a class="dbk-cal__chip dbk-cal__appt--{{ appt.status }}" href="{{ appt.url }}" title="{{ appt.time_range }} {{ appt.patient }} ({{ appt.status_label }})">
+                            <span class="dbk-cal__appt-time">{{ appt.time }}</span> {{ appt.patient }}
+                          </a>
+                        </li>
+                      {% endfor %}
+                      {% if cell.appointments|length > 3 %}
+                        <li><a class="dbk-cal__more" href="{{ cell.url }}">{{ '+@count more'|t({'@count': cell.appointments|length - 3}) }}</a></li>
+                      {% endif %}
+                    </ul>
+                  {% endif %}
+                </td>
+              {% endfor %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% endif %}
+
+  <ul class="dbk-cal__legend" aria-label="{{ 'Legend'|t }}">
+    {% for item in legend %}
+      <li><span class="dbk-cal__swatch dbk-cal__appt--{{ item.status }}"></span> {{ item.label }}</li>
+    {% endfor %}
+    {% if mode == 'week' %}
+      <li><span class="dbk-cal__swatch dbk-cal__swatch--working"></span> {{ 'Working hours'|t }}</li>
+      <li><span class="dbk-cal__swatch dbk-cal__swatch--off"></span> {{ 'Time off'|t }}</li>
+    {% endif %}
+  </ul>
+
+</div>

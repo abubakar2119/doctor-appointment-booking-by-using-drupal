@@ -1,0 +1,13 @@
+uuid: f20db890-db52-46d9-b4ee-2d14cfac32e2
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: oAIVPlB6AHWVhdSe9Ru53gywzw2qObll0zPyjjhfSzQ
+name: Appointment
+type: appointment
+description: 'A booked visit of a patient with a doctor. Created by the booking form; private to the patient, the doctor and clinic staff.'
+help: null
+new_revision: false
+preview_mode: 0
+display_submitted: false

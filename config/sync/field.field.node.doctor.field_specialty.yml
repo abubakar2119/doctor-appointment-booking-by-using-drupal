@@ -1,0 +1,30 @@
+uuid: 0a395521-f200-4a11-8a64-d095ef87db1b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_specialty
+    - node.type.doctor
+    - taxonomy.vocabulary.specialty
+_core:
+  default_config_hash: 4n3a_9c8vvo28kPzZiUnxZ4SpP61_F9Zxwh3uxFP3Qk
+id: node.doctor.field_specialty
+field_name: field_specialty
+entity_type: node
+bundle: doctor
+label: Specialty
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      specialty: specialty
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+field_type: entity_reference

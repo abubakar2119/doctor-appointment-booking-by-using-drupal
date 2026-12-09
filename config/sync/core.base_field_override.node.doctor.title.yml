@@ -1,0 +1,20 @@
+uuid: a9701b3c-8cdd-41fd-b360-e23f65c3042b
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.doctor
+_core:
+  default_config_hash: jBKnVMervXldlJijsqc11UB5vlljOdnFOM-8kEhuZ_o
+id: node.doctor.title
+field_name: title
+entity_type: node
+bundle: doctor
+label: 'Doctor name'
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

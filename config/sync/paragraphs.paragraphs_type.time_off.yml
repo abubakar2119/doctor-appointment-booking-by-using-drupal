@@ -1,0 +1,12 @@
+uuid: 2362d0f8-4dd4-433a-ad91-d308d080bb1b
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: cAOzTIIlMySdwQr4IImzHmxjOxT48uKKPqvx9Ik5JzY
+id: time_off
+label: 'Time off'
+icon_uuid: null
+icon_default: null
+description: 'A period the doctor is not available (holiday, conference).'
+behavior_plugins: {  }

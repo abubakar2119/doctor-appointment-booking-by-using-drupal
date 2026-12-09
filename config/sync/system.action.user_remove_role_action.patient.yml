@@ -1,0 +1,14 @@
+uuid: bfdb409e-018e-433e-90dc-94a15eb4d51c
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.patient
+  module:
+    - user
+id: user_remove_role_action.patient
+label: 'Remove the Patient role from the selected user(s)'
+type: user
+plugin: user_remove_role_action
+configuration:
+  rid: patient

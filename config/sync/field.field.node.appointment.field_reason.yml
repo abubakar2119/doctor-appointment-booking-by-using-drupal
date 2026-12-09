@@ -1,0 +1,21 @@
+uuid: 7c598052-f0bd-4dd9-844c-a22e0a75fe67
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_reason
+    - node.type.appointment
+_core:
+  default_config_hash: TAjj3WdCv0lMRvAIamc0jaflVVMOTiiDx-4OvmYtAdE
+id: node.appointment.field_reason
+field_name: field_reason
+entity_type: node
+bundle: appointment
+label: 'Reason for visit'
+description: 'Short, non-sensitive. Shown to the patient, the doctor and clinic staff.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string_long

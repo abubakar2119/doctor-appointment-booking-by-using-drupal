@@ -1,0 +1,21 @@
+uuid: e7464b53-b1a1-4250-9d65-56992d7e8356
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_off_reason
+    - paragraphs.paragraphs_type.time_off
+_core:
+  default_config_hash: eE-cUwtn9490DA0IWSYh1NL8daaCcfxmKDTZxqPiSwY
+id: paragraph.time_off.field_off_reason
+field_name: field_off_reason
+entity_type: paragraph
+bundle: time_off
+label: Reason
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: string

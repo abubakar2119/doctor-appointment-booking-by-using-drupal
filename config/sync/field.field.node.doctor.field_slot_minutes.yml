@@ -1,0 +1,27 @@
+uuid: 0d60f572-2ac3-4bee-81c2-c62b8be8cd98
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_slot_minutes
+    - node.type.doctor
+_core:
+  default_config_hash: gP3uFP24HuF4fjrRc3PB3BciLZvMDwtbbv8Px1t9IxY
+id: node.doctor.field_slot_minutes
+field_name: field_slot_minutes
+entity_type: node
+bundle: doctor
+label: 'Appointment length (minutes)'
+description: ''
+required: true
+translatable: true
+default_value:
+  -
+    value: 30
+default_value_callback: ''
+settings:
+  min: 5
+  max: 240
+  prefix: ''
+  suffix: ' min'
+field_type: integer

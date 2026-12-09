@@ -1,0 +1,17 @@
+book appointments:
+  title: 'Book appointments'
+  description: 'Book and cancel own appointments with a doctor.'
+
+manage all appointments:
+  title: 'Manage all appointments'
+  description: 'View, edit and delete every appointment (receptionist / clinic staff). Also grants access to doctor-only internal notes.'
+  restrict access: true
+
+administer doctor booking:
+  title: 'Administer doctor booking'
+  description: 'Change booking window, notice period and reminder settings.'
+  restrict access: true
+
+edit own doctor profile:
+  title: 'Edit own doctor profile'
+  description: 'Edit the doctor profile linked to your own account: bio, fee, appointment length, weekly availability and time off.'

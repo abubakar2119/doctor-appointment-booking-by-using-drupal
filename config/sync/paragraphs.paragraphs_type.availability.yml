@@ -1,0 +1,12 @@
+uuid: f26e341b-2c5d-4c41-b191-4170024ceffc
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: vo5D-MxP8y2fqAXE_fs2GT_ofcs8UAdM0Q2tFqO6yHA
+id: availability
+label: 'Weekly availability'
+icon_uuid: null
+icon_default: null
+description: 'One working block on one weekday, e.g. Monday 09:00-13:00.'
+behavior_plugins: {  }

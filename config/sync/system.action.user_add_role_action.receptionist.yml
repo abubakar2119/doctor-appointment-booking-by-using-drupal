@@ -1,0 +1,14 @@
+uuid: 14db75d6-242a-4db5-96f9-bdb44067488e
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.receptionist
+  module:
+    - user
+id: user_add_role_action.receptionist
+label: 'Add the Receptionist role to the selected user(s)'
+type: user
+plugin: user_add_role_action
+configuration:
+  rid: receptionist

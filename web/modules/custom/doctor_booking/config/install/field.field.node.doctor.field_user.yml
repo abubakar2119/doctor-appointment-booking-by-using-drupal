@@ -1,0 +1,29 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_user
+    - node.type.doctor
+id: node.doctor.field_user
+field_name: field_user
+entity_type: node
+bundle: doctor
+label: 'Login account of this doctor'
+description: 'The user account (role "Doctor") that sees and manages this doctor''s appointments.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:user'
+  handler_settings:
+    target_bundles: null
+    sort:
+      field: _none
+    auto_create: false
+    filter:
+      type: role
+      role:
+        doctor: doctor
+    include_anonymous: false
+field_type: entity_reference

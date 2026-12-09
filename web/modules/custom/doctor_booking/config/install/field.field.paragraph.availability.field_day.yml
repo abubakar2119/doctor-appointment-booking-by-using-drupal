@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_day
+    - paragraphs.paragraphs_type.availability
+  module:
+    - options
+id: paragraph.availability.field_day
+field_name: field_day
+entity_type: paragraph
+bundle: availability
+label: Day
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_integer

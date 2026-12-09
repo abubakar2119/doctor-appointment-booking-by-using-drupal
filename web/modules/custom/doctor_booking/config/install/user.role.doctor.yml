@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - doctor_booking
+    - node
+id: doctor
+label: Doctor
+weight: 5
+is_admin: false
+permissions:
+  - 'access content'
+  - 'edit own doctor profile'

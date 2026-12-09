@@ -1,0 +1,38 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.time_off.field_off_end
+    - field.field.paragraph.time_off.field_off_reason
+    - field.field.paragraph.time_off.field_off_start
+    - paragraphs.paragraphs_type.time_off
+  module:
+    - datetime
+id: paragraph.time_off.default
+targetEntityType: paragraph
+bundle: time_off
+mode: default
+content:
+  field_off_end:
+    type: datetime_default
+    weight: 1
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_off_reason:
+    type: string_textfield
+    weight: 2
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_off_start:
+    type: datetime_default
+    weight: 0
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  created: true
+  status: true

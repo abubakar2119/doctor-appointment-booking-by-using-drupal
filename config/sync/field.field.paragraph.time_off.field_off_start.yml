@@ -1,0 +1,23 @@
+uuid: 54e9b4cd-b148-47a5-aa74-5cc06f87366a
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_off_start
+    - paragraphs.paragraphs_type.time_off
+  module:
+    - datetime
+_core:
+  default_config_hash: o_irE2qWMDO6Ij9eILEtM6pm5hCVSZRgKfnZAP3MKVE
+id: paragraph.time_off.field_off_start
+field_name: field_off_start
+entity_type: paragraph
+bundle: time_off
+label: From
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

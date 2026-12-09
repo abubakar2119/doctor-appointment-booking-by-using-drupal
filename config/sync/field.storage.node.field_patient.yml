@@ -1,0 +1,22 @@
+uuid: 75d0beda-f249-478b-a233-a9bc5b0048c3
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+    - user
+_core:
+  default_config_hash: fUQJ9ueqdTZF-VXWOmHqf85x9R43YSnwSbFheHqQ1x8
+id: node.field_patient
+field_name: field_patient
+entity_type: node
+type: entity_reference
+settings:
+  target_type: user
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

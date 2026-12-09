@@ -1,0 +1,47 @@
+doctor_booking.book:
+  path: '/doctor/{node}/book'
+  defaults:
+    _controller: '\Drupal\doctor_booking\Controller\BookingController::book'
+    _title_callback: '\Drupal\doctor_booking\Controller\BookingController::bookTitle'
+  requirements:
+    _custom_access: '\Drupal\doctor_booking\Controller\BookingController::bookAccess'
+  options:
+    parameters:
+      node:
+        type: entity:node
+
+doctor_booking.cancel:
+  path: '/appointment/{node}/cancel'
+  defaults:
+    _form: '\Drupal\doctor_booking\Form\CancelAppointmentForm'
+    _title: 'Cancel appointment'
+  requirements:
+    _custom_access: '\Drupal\doctor_booking\Controller\BookingController::cancelAccess'
+  options:
+    parameters:
+      node:
+        type: entity:node
+
+doctor_booking.settings:
+  path: '/admin/config/services/doctor-booking'
+  defaults:
+    _form: '\Drupal\doctor_booking\Form\SettingsForm'
+    _title: 'Doctor booking'
+  requirements:
+    _permission: 'administer doctor booking'
+
+doctor_booking.my_profile:
+  path: '/my-doctor-profile'
+  defaults:
+    _controller: '\Drupal\doctor_booking\Controller\ProfileController::myProfile'
+    _title: 'My doctor profile'
+  requirements:
+    _permission: 'edit own doctor profile'
+
+doctor_booking.calendar:
+  path: '/doctor-calendar'
+  defaults:
+    _controller: '\Drupal\doctor_booking\Controller\CalendarController::calendar'
+    _title: 'Doctor dashboard'
+  requirements:
+    _role: 'doctor'

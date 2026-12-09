@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_end
+    - node.type.appointment
+  module:
+    - datetime
+id: node.appointment.field_end
+field_name: field_end
+entity_type: node
+bundle: appointment
+label: End
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

@@ -1,0 +1,13 @@
+uuid: bcf754be-fbc5-4142-a2ac-3a7335c5d8af
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: ApaFKuRx40ympe18J1REVMy_jQAhzF3ZUms8klVxz68
+name: Doctor
+type: doctor
+description: 'A doctor profile patients can book appointments with.'
+help: null
+new_revision: true
+preview_mode: 0
+display_submitted: false

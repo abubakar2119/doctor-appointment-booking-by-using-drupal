@@ -1,0 +1,36 @@
+uuid: 9ddb1711-819a-4d0c-a1af-0591808fa8e1
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_schedule
+    - node.type.doctor
+    - paragraphs.paragraphs_type.availability
+  module:
+    - entity_reference_revisions
+_core:
+  default_config_hash: HskznWpWpJhjvXzPZ4FB42wWmX5SK6CMpsWz83MJis4
+id: node.doctor.field_schedule
+field_name: field_schedule
+entity_type: node
+bundle: doctor
+label: 'Weekly availability'
+description: 'Add one row per working block, e.g. Monday 09:00-13:00 and Monday 15:00-18:00.'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      availability: availability
+    negate: 0
+    target_bundles_drag_drop:
+      availability:
+        weight: 1
+        enabled: true
+      time_off:
+        weight: 2
+        enabled: false
+field_type: entity_reference_revisions

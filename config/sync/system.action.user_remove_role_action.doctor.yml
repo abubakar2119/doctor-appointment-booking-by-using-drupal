@@ -1,0 +1,14 @@
+uuid: 3509c253-6d63-441a-bdcf-6f6adf93878f
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.doctor
+  module:
+    - user
+id: user_remove_role_action.doctor
+label: 'Remove the Doctor role from the selected user(s)'
+type: user
+plugin: user_remove_role_action
+configuration:
+  rid: doctor

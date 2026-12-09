@@ -1,0 +1,14 @@
+uuid: 2cb59def-b898-44a3-b466-79dd92b169e1
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.receptionist
+  module:
+    - user
+id: user_remove_role_action.receptionist
+label: 'Remove the Receptionist role from the selected user(s)'
+type: user
+plugin: user_remove_role_action
+configuration:
+  rid: receptionist

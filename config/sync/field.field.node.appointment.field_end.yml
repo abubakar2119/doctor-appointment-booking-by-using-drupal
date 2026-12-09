@@ -1,0 +1,23 @@
+uuid: e212d15c-3502-412c-aa06-4bc7a6a63d77
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_end
+    - node.type.appointment
+  module:
+    - datetime
+_core:
+  default_config_hash: JEcZ1zeAqZXE7jsgWuUbV_5H_z_bsc0JmAY8AnA4ibI
+id: node.appointment.field_end
+field_name: field_end
+entity_type: node
+bundle: appointment
+label: End
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime

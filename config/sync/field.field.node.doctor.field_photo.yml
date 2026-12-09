@@ -1,0 +1,40 @@
+uuid: 276cd5aa-1100-4680-9345-de82067cc36b
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_photo
+    - node.type.doctor
+  module:
+    - image
+_core:
+  default_config_hash: 7oz4_h4ltptJWTS5xCtop2GlmgiFoCD3hLr9blx93GY
+id: node.doctor.field_photo
+field_name: field_photo
+entity_type: node
+bundle: doctor
+label: Photo
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:file'
+  handler_settings: {  }
+  file_directory: doctors
+  file_extensions: 'png jpg jpeg webp'
+  max_filesize: ''
+  max_resolution: ''
+  min_resolution: ''
+  alt_field: true
+  alt_field_required: false
+  title_field: false
+  title_field_required: false
+  default_image:
+    uuid: null
+    alt: ''
+    title: ''
+    width: null
+    height: null
+field_type: image

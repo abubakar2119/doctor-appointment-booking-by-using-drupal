@@ -1,0 +1,8 @@
+langcode: en
+status: true
+dependencies: {  }
+name: Specialty
+vid: specialty
+description: 'Medical specialties doctors can be filtered by (Cardiology, Dental, ...).'
+weight: 0
+new_revision: false

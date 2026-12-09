@@ -1,0 +1,36 @@
+uuid: 3594c67b-23ec-4523-b7bd-5755cf8aad73
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_time_off
+    - node.type.doctor
+    - paragraphs.paragraphs_type.time_off
+  module:
+    - entity_reference_revisions
+_core:
+  default_config_hash: U0nEQI3OZq7eBOuI051Tzq1qFe0x0aT2YNl2vkNNVlY
+id: node.doctor.field_time_off
+field_name: field_time_off
+entity_type: node
+bundle: doctor
+label: 'Time off'
+description: 'Holidays, conferences: no slots are offered in these periods (enter in clinic time).'
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:paragraph'
+  handler_settings:
+    target_bundles:
+      time_off: time_off
+    negate: 0
+    target_bundles_drag_drop:
+      availability:
+        weight: 1
+        enabled: false
+      time_off:
+        weight: 2
+        enabled: true
+field_type: entity_reference_revisions

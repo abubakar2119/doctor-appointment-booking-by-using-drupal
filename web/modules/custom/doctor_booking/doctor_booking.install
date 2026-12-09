@@ -1,0 +1,59 @@
+<?php
+
+/**
+ * @file
+ * Install hooks for the Doctor Booking module.
+ */
+
+use Drupal\Core\Serialization\Yaml;
+use Drupal\node\NodeAccessRebuild;
+use Drupal\user\Entity\Role;
+use Drupal\user\UserInterface;
+use Drupal\views\Entity\View;
+
+/**
+ * Implements hook_install().
+ *
+ * Two site-wide settings the booking flow relies on:
+ *  - Everyone sees times in the clinic (site default) time zone. If users
+ *    could pick their own zone, the slots they book and the times they are
+ *    shown would disagree.
+ *  - Visitors can register themselves (they become "patient", see
+ *    AppointmentHooks::userPresave()). E-mail verification stays on.
+ */
+function doctor_booking_install(): void {
+  \Drupal::configFactory()->getEditable('system.date')
+    ->set('timezone.user.configurable', FALSE)
+    ->save();
+  \Drupal::configFactory()->getEditable('user.settings')
+    ->set('register', UserInterface::REGISTER_VISITORS)
+    ->save();
+
+  // Appointments are private (node grants, see AccessHooks). Until node
+  // access is rebuilt, core keeps its default "everyone can view every node"
+  // grant, which would expose appointments. Rebuilding here closes that gap;
+  // on a fresh site there are no appointments yet, so it is quick.
+  \Drupal::service(NodeAccessRebuild::class)->rebuild();
+}
+
+/**
+ * Lets doctors edit their own profile and schedule.
+ *
+ * Grants the new "edit own doctor profile" permission to the Doctor role and
+ * adds the "Edit my profile" link to the doctor dashboard view.
+ */
+function doctor_booking_update_10001(): void {
+  $role = Role::load('doctor');
+  if ($role) {
+    $role->grantPermission('edit own doctor profile')->save();
+  }
+
+  $view = View::load('doctor_dashboard');
+  if ($view) {
+    $path = \Drupal::service('extension.list.module')->getPath('doctor_booking');
+    $shipped = Yaml::decode(file_get_contents($path . '/config/install/views.view.doctor_dashboard.yml'));
+    $displays = $view->get('display');
+    $displays['default']['display_options']['header'] = $shipped['display']['default']['display_options']['header'];
+    $view->set('display', $displays)->save();
+  }
+}

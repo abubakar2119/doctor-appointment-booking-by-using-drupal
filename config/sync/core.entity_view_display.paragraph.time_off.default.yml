@@ -1,0 +1,46 @@
+uuid: 38bea8bf-8626-4d64-b16b-572fd5cb72b7
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.time_off.field_off_end
+    - field.field.paragraph.time_off.field_off_reason
+    - field.field.paragraph.time_off.field_off_start
+    - paragraphs.paragraphs_type.time_off
+  module:
+    - datetime
+_core:
+  default_config_hash: 1Xy2rJA-qBLDr2Sf4Rp-6HXbjNFIwmM9R6pSMlzCWzg
+id: paragraph.time_off.default
+targetEntityType: paragraph
+bundle: time_off
+mode: default
+content:
+  field_off_end:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 1
+    region: content
+  field_off_reason:
+    type: string
+    label: inline
+    settings:
+      link_to_entity: false
+      link_rel: canonical
+    third_party_settings: {  }
+    weight: 2
+    region: content
+  field_off_start:
+    type: datetime_default
+    label: inline
+    settings:
+      timezone_override: ''
+      format_type: medium
+    third_party_settings: {  }
+    weight: 0
+    region: content
+hidden: {  }

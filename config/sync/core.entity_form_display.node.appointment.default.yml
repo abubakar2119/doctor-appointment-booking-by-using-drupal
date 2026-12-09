@@ -1,0 +1,81 @@
+uuid: 707cf03b-5bba-4dc0-94d8-f50e9d305e8f
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.appointment.field_doctor
+    - field.field.node.appointment.field_end
+    - field.field.node.appointment.field_internal_notes
+    - field.field.node.appointment.field_patient
+    - field.field.node.appointment.field_reason
+    - field.field.node.appointment.field_reminder_sent
+    - field.field.node.appointment.field_start
+    - field.field.node.appointment.field_status
+    - node.type.appointment
+  module:
+    - datetime
+_core:
+  default_config_hash: ELd7oFZfISDBZ6d69KpUNhBy09hBMQLIlOkTpyp22rU
+id: node.appointment.default
+targetEntityType: node
+bundle: appointment
+mode: default
+content:
+  field_doctor:
+    type: entity_reference_autocomplete
+    weight: 0
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_internal_notes:
+    type: string_textarea
+    weight: 6
+    region: content
+    settings:
+      rows: 4
+      placeholder: ''
+    third_party_settings: {  }
+  field_patient:
+    type: entity_reference_autocomplete
+    weight: 1
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_reason:
+    type: string_textarea
+    weight: 5
+    region: content
+    settings:
+      rows: 3
+      placeholder: ''
+    third_party_settings: {  }
+  field_start:
+    type: datetime_default
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_status:
+    type: options_select
+    weight: 4
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  created: true
+  field_end: true
+  field_reminder_sent: true
+  path: true
+  promote: true
+  status: true
+  sticky: true
+  title: true
+  uid: true

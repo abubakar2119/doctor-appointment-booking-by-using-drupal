@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+name: Doctor
+type: doctor
+description: 'A doctor profile patients can book appointments with.'
+help: null
+new_revision: true
+preview_mode: 0
+display_submitted: false

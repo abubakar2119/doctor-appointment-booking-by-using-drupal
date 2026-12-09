@@ -1,0 +1,34 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.paragraph.availability.field_day
+    - field.field.paragraph.availability.field_end_time
+    - field.field.paragraph.availability.field_start_time
+    - paragraphs.paragraphs_type.availability
+id: paragraph.availability.default
+targetEntityType: paragraph
+bundle: availability
+mode: default
+content:
+  field_day:
+    type: options_select
+    weight: 0
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_end_time:
+    type: options_select
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_start_time:
+    type: options_select
+    weight: 1
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+hidden:
+  created: true
+  status: true

@@ -1,0 +1,10 @@
+langcode: en
+status: true
+dependencies: {  }
+name: Appointment
+type: appointment
+description: 'A booked visit of a patient with a doctor. Created by the booking form; private to the patient, the doctor and clinic staff.'
+help: null
+new_revision: false
+preview_mode: 0
+display_submitted: false

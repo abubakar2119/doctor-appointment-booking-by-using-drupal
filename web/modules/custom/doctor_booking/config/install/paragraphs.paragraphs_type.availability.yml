@@ -1,0 +1,9 @@
+langcode: en
+status: true
+dependencies: {  }
+id: availability
+label: 'Weekly availability'
+icon_uuid: null
+icon_default: null
+description: 'One working block on one weekday, e.g. Monday 09:00-13:00.'
+behavior_plugins: {  }

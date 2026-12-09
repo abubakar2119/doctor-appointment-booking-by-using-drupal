@@ -1,0 +1,12 @@
+doctor_booking.settings:
+  title: 'Doctor booking'
+  description: 'Booking window, minimum notice, cancellation cut-off and reminders.'
+  route_name: doctor_booking.settings
+  parent: system.admin_config_services
+
+doctor_booking.my_profile:
+  title: 'My doctor profile'
+  description: 'Edit your profile, weekly availability and time off.'
+  route_name: doctor_booking.my_profile
+  menu_name: main
+  weight: -7

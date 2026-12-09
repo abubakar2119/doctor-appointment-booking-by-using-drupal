@@ -1,0 +1,33 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - node.type.appointment
+    - node.type.doctor
+    - taxonomy.vocabulary.specialty
+  module:
+    - doctor_booking
+    - node
+    - system
+    - taxonomy
+    - user
+id: receptionist
+label: Receptionist
+weight: 6
+is_admin: false
+permissions:
+  - 'access administration pages'
+  - 'access content'
+  - 'access content overview'
+  - 'access user profiles'
+  - 'create appointment content'
+  - 'create doctor content'
+  - 'create terms in specialty'
+  - 'delete any appointment content'
+  - 'delete any doctor content'
+  - 'delete terms in specialty'
+  - 'edit any appointment content'
+  - 'edit any doctor content'
+  - 'edit terms in specialty'
+  - 'manage all appointments'
+  - 'view the administration theme'

@@ -1,0 +1,20 @@
+uuid: 28e16f43-5834-41e3-8086-3389d557538b
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: tnkjJxUP1ONlf1CmrQ6qlps6-1ES4BSiZMGcMadyJfs
+id: node.field_reminder_sent
+field_name: field_reminder_sent
+entity_type: node
+type: boolean
+settings: {  }
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

@@ -1,0 +1,22 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_fee
+    - node.type.doctor
+id: node.doctor.field_fee
+field_name: field_fee
+entity_type: node
+bundle: doctor
+label: 'Consultation fee'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 0.0
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: decimal

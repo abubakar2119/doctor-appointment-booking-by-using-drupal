@@ -1,0 +1,11 @@
+uuid: 4858ff4a-13bc-46b8-817c-017012762cdf
+langcode: en
+status: true
+dependencies: {  }
+_core:
+  default_config_hash: LnaLuJn153C_dl6nmTucoQUuSsNuTz9X5mASuVvI36o
+name: Specialty
+vid: specialty
+description: 'Medical specialties doctors can be filtered by (Cardiology, Dental, ...).'
+weight: 0
+new_revision: false

@@ -1,0 +1,16 @@
+uuid: f70b60f5-6b1a-44e7-89df-687013ce0139
+langcode: en
+status: true
+dependencies:
+  module:
+    - doctor_booking
+    - system
+_core:
+  default_config_hash: 6jaD2aaOobNVq-CH8z4Tm9RHBRno8jWoxaFoLFFRhpc
+id: doctor
+label: Doctor
+weight: 5
+is_admin: false
+permissions:
+  - 'access content'
+  - 'edit own doctor profile'

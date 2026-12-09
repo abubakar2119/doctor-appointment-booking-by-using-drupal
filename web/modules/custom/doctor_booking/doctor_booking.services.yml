@@ -1,0 +1,31 @@
+services:
+  doctor_booking.slot_generator:
+    class: Drupal\doctor_booking\SlotGenerator
+    arguments: ['@entity_type.manager', '@config.factory', '@datetime.time']
+
+  doctor_booking.booking_manager:
+    class: Drupal\doctor_booking\BookingManager
+    arguments: ['@entity_type.manager', '@doctor_booking.slot_generator', '@lock', '@config.factory', '@datetime.time']
+
+  doctor_booking.notifier:
+    class: Drupal\doctor_booking\Notifier
+    arguments: ['@plugin.manager.mail', '@logger.channel.doctor_booking']
+
+  doctor_booking.doctor_locator:
+    class: Drupal\doctor_booking\DoctorLocator
+    arguments: ['@entity_type.manager']
+
+  doctor_booking.calendar_builder:
+    class: Drupal\doctor_booking\CalendarBuilder
+    arguments: ['@doctor_booking.slot_generator', '@entity_type.manager']
+
+  logger.channel.doctor_booking:
+    parent: logger.channel_base
+    arguments: ['doctor_booking']
+
+  # Aliases so the hook classes (and anything else) can be autowired.
+  Drupal\doctor_booking\SlotGenerator: '@doctor_booking.slot_generator'
+  Drupal\doctor_booking\BookingManager: '@doctor_booking.booking_manager'
+  Drupal\doctor_booking\Notifier: '@doctor_booking.notifier'
+  Drupal\doctor_booking\DoctorLocator: '@doctor_booking.doctor_locator'
+  Drupal\doctor_booking\CalendarBuilder: '@doctor_booking.calendar_builder'

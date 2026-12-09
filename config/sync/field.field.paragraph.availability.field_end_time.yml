@@ -1,0 +1,23 @@
+uuid: aa09693c-3828-4d62-8424-ab028ae81282
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_end_time
+    - paragraphs.paragraphs_type.availability
+  module:
+    - options
+_core:
+  default_config_hash: Wmi1-uCb6mZ6cW5KIJhUTUFnmheNerKUhfDdr04bi6U
+id: paragraph.availability.field_end_time
+field_name: field_end_time
+entity_type: paragraph
+bundle: availability
+label: Until
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

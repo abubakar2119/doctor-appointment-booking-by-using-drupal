@@ -1,0 +1,16 @@
+uuid: 6eb26d83-3eac-43fe-b085-94807dd4aec4
+langcode: en
+status: true
+dependencies:
+  module:
+    - doctor_booking
+    - system
+_core:
+  default_config_hash: Yr8ZNw_v_yA3bZtUJM-rlDPdgQBr9V_Moczf7A2XZe0
+id: patient
+label: Patient
+weight: 4
+is_admin: false
+permissions:
+  - 'access content'
+  - 'book appointments'

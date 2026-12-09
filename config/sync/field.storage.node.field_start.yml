@@ -1,0 +1,22 @@
+uuid: 417c6552-59cb-4b46-b03c-5cbcbef382bd
+langcode: en
+status: true
+dependencies:
+  module:
+    - datetime
+    - node
+_core:
+  default_config_hash: jtFqpVdvzEytFD-bcrb_0xc6H8ooShWVszCfEes9gzA
+id: node.field_start
+field_name: field_start
+entity_type: node
+type: datetime
+settings:
+  datetime_type: datetime
+module: datetime
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

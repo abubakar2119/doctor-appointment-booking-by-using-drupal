@@ -1,0 +1,22 @@
+uuid: b4a9283f-aeb3-4c9d-93de-c779507e37a4
+langcode: en
+status: true
+dependencies:
+  module:
+    - node
+_core:
+  default_config_hash: 1ZucB_CSb9JhYECH4Vsbk3FAfpusABBuK1u7zlLx1lE
+id: node.field_slot_minutes
+field_name: field_slot_minutes
+entity_type: node
+type: integer
+settings:
+  unsigned: false
+  size: normal
+module: core
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

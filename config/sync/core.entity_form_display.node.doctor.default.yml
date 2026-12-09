@@ -1,0 +1,158 @@
+uuid: 1242ab1f-ae7d-45db-b3e0-23d4432639bb
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.field.node.doctor.field_bio
+    - field.field.node.doctor.field_clinic
+    - field.field.node.doctor.field_fee
+    - field.field.node.doctor.field_photo
+    - field.field.node.doctor.field_schedule
+    - field.field.node.doctor.field_slot_minutes
+    - field.field.node.doctor.field_specialty
+    - field.field.node.doctor.field_time_off
+    - field.field.node.doctor.field_user
+    - image.style.thumbnail
+    - node.type.doctor
+  module:
+    - image
+    - paragraphs
+    - path
+    - text
+_core:
+  default_config_hash: nHMXs9q7PLpaKVgJZjSuBDauPtg0DbcHKT43BbSmiyc
+id: node.doctor.default
+targetEntityType: node
+bundle: doctor
+mode: default
+content:
+  created:
+    type: datetime_timestamp
+    weight: 10
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_bio:
+    type: text_textarea
+    weight: 3
+    region: content
+    settings:
+      rows: 5
+      placeholder: ''
+    third_party_settings: {  }
+  field_clinic:
+    type: string_textfield
+    weight: 4
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  field_fee:
+    type: number
+    weight: 5
+    region: content
+    settings:
+      placeholder: ''
+    third_party_settings: {  }
+  field_photo:
+    type: image_image
+    weight: 1
+    region: content
+    settings:
+      progress_indicator: throbber
+      preview_image_style: thumbnail
+    third_party_settings: {  }
+  field_schedule:
+    type: paragraphs
+    weight: 8
+    region: content
+    settings:
+      title: Availability
+      title_plural: Availabilities
+      edit_mode: open
+      closed_mode: summary
+      autocollapse: none
+      closed_mode_threshold: 0
+      add_mode: button
+      form_display_mode: default
+      default_paragraph_type: availability
+      features:
+        collapse_edit_all: collapse_edit_all
+        duplicate: duplicate
+    third_party_settings: {  }
+  field_slot_minutes:
+    type: number
+    weight: 6
+    region: content
+    settings:
+      placeholder: ''
+    third_party_settings: {  }
+  field_specialty:
+    type: options_select
+    weight: 2
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  field_time_off:
+    type: paragraphs
+    weight: 9
+    region: content
+    settings:
+      title: 'Time off'
+      title_plural: 'Time off periods'
+      edit_mode: open
+      closed_mode: summary
+      autocollapse: none
+      closed_mode_threshold: 0
+      add_mode: button
+      form_display_mode: default
+      default_paragraph_type: time_off
+      features:
+        collapse_edit_all: collapse_edit_all
+        duplicate: duplicate
+    third_party_settings: {  }
+  field_user:
+    type: entity_reference_autocomplete
+    weight: 7
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  path:
+    type: path
+    weight: 30
+    region: content
+    settings: {  }
+    third_party_settings: {  }
+  status:
+    type: boolean_checkbox
+    weight: 20
+    region: content
+    settings:
+      display_label: true
+    third_party_settings: {  }
+  title:
+    type: string_textfield
+    weight: 0
+    region: content
+    settings:
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+  uid:
+    type: entity_reference_autocomplete
+    weight: 5
+    region: content
+    settings:
+      match_operator: CONTAINS
+      match_limit: 10
+      size: 60
+      placeholder: ''
+    third_party_settings: {  }
+hidden:
+  promote: true
+  sticky: true

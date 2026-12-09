@@ -1,0 +1,24 @@
+uuid: aaadb0ae-377a-49ec-b127-eb5fe0c82d3d
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_bio
+    - node.type.doctor
+  module:
+    - text
+_core:
+  default_config_hash: r555wDEcXMrufzm7R4Ukp7zg0FpzqCjDTSR3_s0tcjs
+id: node.doctor.field_bio
+field_name: field_bio
+entity_type: node
+bundle: doctor
+label: About
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  allowed_formats: {  }
+field_type: text_long

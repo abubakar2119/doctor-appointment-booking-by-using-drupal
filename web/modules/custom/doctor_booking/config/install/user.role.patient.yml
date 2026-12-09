@@ -1,0 +1,13 @@
+langcode: en
+status: true
+dependencies:
+  module:
+    - doctor_booking
+    - node
+id: patient
+label: Patient
+weight: 4
+is_admin: false
+permissions:
+  - 'access content'
+  - 'book appointments'

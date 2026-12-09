@@ -1,0 +1,20 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.paragraph.field_start_time
+    - paragraphs.paragraphs_type.availability
+  module:
+    - options
+id: paragraph.availability.field_start_time
+field_name: field_start_time
+entity_type: paragraph
+bundle: availability
+label: From
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: list_string

@@ -1,0 +1,22 @@
+uuid: 89605344-c3d3-4d6f-98ca-7d5645c9ec10
+langcode: en
+status: true
+dependencies:
+  module:
+    - datetime
+    - paragraphs
+_core:
+  default_config_hash: yOAdLA93-CbiCQGNn0GlSlS5pPb14d4m5fgG61RNE38
+id: paragraph.field_off_end
+field_name: field_off_end
+entity_type: paragraph
+type: datetime
+settings:
+  datetime_type: datetime
+module: datetime
+locked: false
+cardinality: 1
+translatable: true
+indexes: {  }
+persist_with_no_fields: false
+custom_storage: false

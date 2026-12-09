@@ -1,0 +1,25 @@
+uuid: d1f99e44-cdac-406f-b22d-db0315b71ad5
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_fee
+    - node.type.doctor
+_core:
+  default_config_hash: hucYhEo5XQDYH1PojiqgIiiFMhYVQq9Oj6MdYbdgHV4
+id: node.doctor.field_fee
+field_name: field_fee
+entity_type: node
+bundle: doctor
+label: 'Consultation fee'
+description: ''
+required: false
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  min: 0.0
+  max: null
+  prefix: ''
+  suffix: ''
+field_type: decimal

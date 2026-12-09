@@ -1,0 +1,356 @@
+/**
+ * @file
+ * Doctor calendar (week grid and month overview).
+ *
+ * Self-contained: no external fonts, scripts or images. Positions in the week
+ * grid come in as minutes (--top, --h, --span); --dbk-scale turns a minute into
+ * pixels.
+ */
+
+.dbk-cal {
+  --dbk-border: #d5d9e0;
+  --dbk-closed: #eceff3;
+  --dbk-text: #1b1b1f;
+  --dbk-accent: #1b4a8a;
+  --dbk-focus: #0b57d0;
+  --dbk-scale: 1.6;
+  --dbk-hour: calc(60 * var(--dbk-scale) * 1px);
+
+  margin-block: 1rem;
+  color: var(--dbk-text);
+  font-size: 0.9rem;
+}
+
+/* Toolbar --------------------------------------------------------------- */
+
+.dbk-cal__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.dbk-cal__title {
+  flex: 1 1 12rem;
+  margin: 0;
+  font-size: 1.25rem;
+  text-align: center;
+}
+
+.dbk-cal__group {
+  display: inline-flex;
+}
+
+.dbk-cal__btn {
+  display: inline-block;
+  margin-left: -1px;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid #8a94a6;
+  background: #fff;
+  color: var(--dbk-text);
+  text-decoration: none;
+}
+
+.dbk-cal__btn:first-child {
+  margin-left: 0;
+  border-radius: 6px 0 0 6px;
+}
+
+.dbk-cal__btn:last-child {
+  border-radius: 0 6px 6px 0;
+}
+
+.dbk-cal__btn:hover {
+  background: #eef3fb;
+}
+
+.dbk-cal__btn.is-active {
+  border-color: var(--dbk-accent);
+  background: var(--dbk-accent);
+  color: #fff;
+}
+
+.dbk-cal__btn:focus-visible,
+.dbk-cal__appt:focus-visible,
+.dbk-cal__chip:focus-visible,
+.dbk-cal__celldate:focus-visible,
+.dbk-cal__more:focus-visible {
+  position: relative;
+  z-index: 5;
+  outline: 3px solid var(--dbk-focus);
+  outline-offset: 1px;
+}
+
+/* Appointment colours (shared by week blocks, month chips and the legend).
+   The status is also written out as text, colour is never the only cue. */
+
+.dbk-cal__appt--pending {
+  border-color: #b45309;
+  background: #fff1c9;
+  color: #4a2b00;
+}
+
+.dbk-cal__appt--confirmed {
+  border-color: #15803d;
+  background: #d9f2e0;
+  color: #0b3d1c;
+}
+
+.dbk-cal__appt--completed {
+  border-color: #4b5563;
+  background: #e5e7eb;
+  color: #1f2937;
+}
+
+.dbk-cal__appt--no_show {
+  border-color: #b42318;
+  background: #fde0e0;
+  color: #5b1111;
+}
+
+/* Week grid ------------------------------------------------------------- */
+
+.dbk-cal__scroll {
+  overflow-x: auto;
+  border: 1px solid var(--dbk-border);
+  border-radius: 6px;
+  background: #fff;
+}
+
+.dbk-cal__week {
+  display: grid;
+  grid-template-columns: 3.5rem repeat(7, minmax(6.25rem, 1fr));
+}
+
+.dbk-cal__corner,
+.dbk-cal__dayhead {
+  border-bottom: 1px solid var(--dbk-border);
+  background: #f8f9fb;
+}
+
+.dbk-cal__dayhead {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0.25rem;
+  border-left: 1px solid var(--dbk-border);
+  text-align: center;
+}
+
+.dbk-cal__dayhead.is-today {
+  background: #e3edfc;
+  font-weight: 700;
+}
+
+.dbk-cal__dayname {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dbk-cal__daynum {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.dbk-cal__axis {
+  position: relative;
+  height: calc(var(--span) * var(--dbk-scale) * 1px);
+}
+
+.dbk-cal__hour {
+  position: absolute;
+  top: calc(var(--top) * var(--dbk-scale) * 1px);
+  right: 0.4rem;
+  padding-top: 2px;
+  color: #4b5563;
+  font-size: 0.72rem;
+}
+
+.dbk-cal__day {
+  position: relative;
+  height: calc(var(--span) * var(--dbk-scale) * 1px);
+  border-left: 1px solid var(--dbk-border);
+  background: var(--dbk-closed);
+}
+
+/* One hour line per hour row, drawn above the shading but below appointments. */
+.dbk-cal__day::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background-image: repeating-linear-gradient(to bottom, var(--dbk-border) 0, var(--dbk-border) 1px, transparent 1px, transparent var(--dbk-hour));
+  pointer-events: none;
+}
+
+.dbk-cal__working,
+.dbk-cal__off {
+  position: absolute;
+  right: 0;
+  left: 0;
+  top: calc(var(--top) * var(--dbk-scale) * 1px);
+  height: calc(var(--h) * var(--dbk-scale) * 1px);
+}
+
+.dbk-cal__working {
+  background: #fff;
+}
+
+.dbk-cal__day.is-today .dbk-cal__working {
+  background: #f5f9ff;
+}
+
+.dbk-cal__off {
+  z-index: 1;
+  background: repeating-linear-gradient(45deg, #cfd4dd 0, #cfd4dd 6px, #e4e7ec 6px, #e4e7ec 12px);
+}
+
+.dbk-cal__appt {
+  position: absolute;
+  z-index: 2;
+  right: 3px;
+  left: 3px;
+  top: calc(var(--top) * var(--dbk-scale) * 1px + 1px);
+  height: calc(var(--h) * var(--dbk-scale) * 1px - 2px);
+  min-height: 1.4rem;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 2px 6px;
+  border-left: 4px solid;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  line-height: 1.3;
+  text-decoration: none;
+}
+
+.dbk-cal__appt:hover {
+  filter: brightness(0.96);
+}
+
+.dbk-cal__appt-patient,
+.dbk-cal__appt-meta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dbk-cal__appt-patient {
+  font-weight: 600;
+}
+
+.dbk-cal__appt-meta {
+  font-size: 0.72rem;
+}
+
+.dbk-cal__appt-time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Month overview -------------------------------------------------------- */
+
+.dbk-cal__month {
+  width: 100%;
+  min-width: 48rem;
+  margin: 0;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.dbk-cal__month th {
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--dbk-border);
+  background: #f8f9fb;
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.dbk-cal__cell {
+  height: 7.5rem;
+  padding: 0.25rem;
+  border: 1px solid var(--dbk-border);
+  vertical-align: top;
+}
+
+.dbk-cal__cell.is-outside {
+  background: #f6f7f9;
+  color: #5b6472;
+}
+
+.dbk-cal__cell.is-today {
+  background: #eaf2ff;
+}
+
+.dbk-cal__celldate {
+  display: inline-block;
+  min-width: 1.7rem;
+  border-radius: 999px;
+  color: inherit;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+
+.dbk-cal__cell.is-today .dbk-cal__celldate {
+  background: var(--dbk-accent);
+  color: #fff;
+}
+
+.dbk-cal__chips {
+  display: grid;
+  gap: 2px;
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dbk-cal__chip {
+  display: block;
+  overflow: hidden;
+  padding: 1px 4px;
+  border-left: 3px solid;
+  border-radius: 3px;
+  font-size: 0.74rem;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dbk-cal__more {
+  font-size: 0.74rem;
+}
+
+/* Legend ---------------------------------------------------------------- */
+
+.dbk-cal__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.2rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  list-style: none;
+}
+
+.dbk-cal__swatch {
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.9rem;
+  border: 2px solid;
+  border-radius: 3px;
+  vertical-align: -2px;
+}
+
+.dbk-cal__swatch--working {
+  border-color: #8a94a6;
+  background: #fff;
+}
+
+.dbk-cal__swatch--off {
+  border-color: #8a94a6;
+  background: repeating-linear-gradient(45deg, #cfd4dd 0, #cfd4dd 3px, #e4e7ec 3px, #e4e7ec 6px);
+}

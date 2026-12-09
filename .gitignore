@@ -1,0 +1,26 @@
+# Installed by Composer (run "ddev composer install" to restore).
+/vendor/
+/web/core/
+/web/modules/contrib/
+/web/themes/contrib/
+/web/profiles/contrib/
+/web/libraries/
+
+# Per-site secrets and uploads: never commit these.
+/web/sites/*/settings.php
+/web/sites/*/settings.*.php
+/web/sites/*/services.yml
+/web/sites/*/files/
+/web/sites/*/private/
+/web/sites/simpletest/
+.env
+.env.*
+
+# Local scratch, databases and editors.
+*.sqlite
+*.sql
+*.sql.gz
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

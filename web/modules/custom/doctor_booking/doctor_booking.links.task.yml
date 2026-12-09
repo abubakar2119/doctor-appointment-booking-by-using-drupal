@@ -1,0 +1,12 @@
+# "List | Calendar" tabs on the doctor dashboard.
+doctor_booking.dashboard_list:
+  title: 'List'
+  route_name: view.doctor_dashboard.page_1
+  base_route: view.doctor_dashboard.page_1
+  weight: 0
+
+doctor_booking.dashboard_calendar:
+  title: 'Calendar'
+  route_name: doctor_booking.calendar
+  base_route: view.doctor_dashboard.page_1
+  weight: 1

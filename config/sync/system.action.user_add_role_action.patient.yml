@@ -1,0 +1,14 @@
+uuid: 589bc8cb-3873-4897-a99f-03300cd8370b
+langcode: en
+status: true
+dependencies:
+  config:
+    - user.role.patient
+  module:
+    - user
+id: user_add_role_action.patient
+label: 'Add the Patient role to the selected user(s)'
+type: user
+plugin: user_add_role_action
+configuration:
+  rid: patient

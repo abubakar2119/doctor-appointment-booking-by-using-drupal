@@ -1,0 +1,29 @@
+uuid: 15369eee-2050-4792-9e20-7d5effef3bbc
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_doctor
+    - node.type.appointment
+    - node.type.doctor
+_core:
+  default_config_hash: ny9lFrNtOftQFOZNyYJT7YYvih9scGIVu1NL22ACNQ8
+id: node.appointment.field_doctor
+field_name: field_doctor
+entity_type: node
+bundle: appointment
+label: Doctor
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:node'
+  handler_settings:
+    target_bundles:
+      doctor: doctor
+    sort:
+      field: _none
+    auto_create: false
+field_type: entity_reference

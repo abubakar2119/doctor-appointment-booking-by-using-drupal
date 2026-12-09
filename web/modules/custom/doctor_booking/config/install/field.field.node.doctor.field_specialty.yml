@@ -1,0 +1,27 @@
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_specialty
+    - node.type.doctor
+    - taxonomy.vocabulary.specialty
+id: node.doctor.field_specialty
+field_name: field_specialty
+entity_type: node
+bundle: doctor
+label: Specialty
+description: ''
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings:
+  handler: 'default:taxonomy_term'
+  handler_settings:
+    target_bundles:
+      specialty: specialty
+    sort:
+      field: name
+      direction: asc
+    auto_create: false
+field_type: entity_reference

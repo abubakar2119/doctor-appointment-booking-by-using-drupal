@@ -1,0 +1,20 @@
+name: Doctor Booking
+type: module
+description: 'Doctor appointment booking: doctor profiles, weekly availability, free-slot generation, double-booking protection, patient/doctor access rules, email notifications and reminders.'
+package: Doctor Booking
+core_version_requirement: ^11.4
+configure: doctor_booking.settings
+dependencies:
+  - drupal:datetime
+  - drupal:field
+  - drupal:file
+  - drupal:image
+  - drupal:node
+  - drupal:options
+  - drupal:path
+  - drupal:system
+  - drupal:taxonomy
+  - drupal:text
+  - drupal:user
+  - drupal:views
+  - paragraphs:paragraphs

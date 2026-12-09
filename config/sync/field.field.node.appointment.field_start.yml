@@ -1,0 +1,23 @@
+uuid: b4da8a2b-fbda-4b45-aab6-d88ed9d75c46
+langcode: en
+status: true
+dependencies:
+  config:
+    - field.storage.node.field_start
+    - node.type.appointment
+  module:
+    - datetime
+_core:
+  default_config_hash: aHSQ7Gj_IR7eRS1KbwI-bykJoV_ZDNXh2TOdu8DdMfQ
+id: node.appointment.field_start
+field_name: field_start
+entity_type: node
+bundle: appointment
+label: Start
+description: "Entered and shown in clinic time. The end time is calculated from the doctor's appointment length."
+required: true
+translatable: true
+default_value: {  }
+default_value_callback: ''
+settings: {  }
+field_type: datetime
