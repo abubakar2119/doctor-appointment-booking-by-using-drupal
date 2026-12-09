@@ -21,6 +21,7 @@ content model that ships as configuration.
 
 **Contents**
 
+0. [Screenshots](#screenshots)
 1. [What you need](#1-what-you-need)
 2. [Set up with DDEV (recommended)](#2-set-up-with-ddev-recommended)
 3. [Set up without DDEV](#3-set-up-without-ddev)
@@ -32,6 +33,39 @@ content model that ships as configuration.
 9. [Tests and code style](#9-tests-and-code-style)
 10. [Before going to production](#10-before-going-to-production)
 11. [Not built yet](#11-not-built-yet)
+
+---
+
+## Screenshots
+
+Taken from a local install with the demo data (your dates will differ).
+
+**Patient: find a doctor** (`/doctors`)
+
+![Doctor list with name and specialty filters and a Book appointment button](docs/screenshots/doctors.png)
+
+**Patient: pick a date and a free time slot** (`/doctor/1/book`). Slots that are
+already booked are simply not offered.
+
+![Booking form with a date field and the free time slots of the chosen day](docs/screenshots/book.png)
+
+**Patient: my appointments** (`/my-appointments`)
+
+![List of the patient's own appointments with status, Details and Cancel links](docs/screenshots/my-appointments.png)
+
+**Doctor: dashboard list** (`/doctor-dashboard`)
+
+![Doctor dashboard list of upcoming appointments with a status filter and Confirm/update links](docs/screenshots/dashboard-list.png)
+
+**Doctor: week calendar** (`/doctor-calendar`). White is working hours, grey is
+closed, each coloured block is an appointment (pending, confirmed, completed,
+no-show).
+
+![Week calendar with working hours, closed hours and coloured appointment blocks](docs/screenshots/calendar-week.png)
+
+**Doctor: month calendar** (`/doctor-calendar?mode=month`)
+
+![Month calendar with appointment chips per day and a "+3 more" link on a busy day](docs/screenshots/calendar-month.png)
 
 ---
 
