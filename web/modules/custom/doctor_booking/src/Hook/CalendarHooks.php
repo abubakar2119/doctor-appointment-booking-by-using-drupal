@@ -19,10 +19,12 @@ class CalendarHooks {
     return [
       'doctor_booking_calendar' => [
         'variables' => [
-          'mode' => 'week',
+          'mode' => 'list',
           'period' => '',
           'doctor' => '',
+          'timezone' => '',
           'nav' => [],
+          'agenda' => NULL,
           'week' => NULL,
           'month' => NULL,
           'legend' => [],

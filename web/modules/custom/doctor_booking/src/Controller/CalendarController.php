@@ -15,7 +15,9 @@ use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 
 /**
- * The doctor's calendar: /doctor-calendar?mode=week|month&date=YYYY-MM-DD.
+ * The doctor's calendar: /doctor-calendar?mode=list|week|month&date=YYYY-MM-DD.
+ *
+ * The slot list is the default view.
  */
 class CalendarController extends ControllerBase {
 
@@ -48,7 +50,7 @@ class CalendarController extends ControllerBase {
 
     // all() instead of get(): a tampered "?date[]=x" is ignored, not a 400.
     $query = $request->query->all();
-    $mode = ($query['mode'] ?? NULL) === 'month' ? 'month' : 'week';
+    $mode = in_array($query['mode'] ?? NULL, ['week', 'month'], TRUE) ? $query['mode'] : 'list';
     $today = $this->slots->now()->setTime(0, 0);
     $date = $this->parseDate($query['date'] ?? NULL) ?? $today;
     // Appointment links bring the doctor back to exactly this view. Built from
@@ -59,6 +61,7 @@ class CalendarController extends ControllerBase {
       '#theme' => 'doctor_booking_calendar',
       '#mode' => $mode,
       '#doctor' => $doctor->label(),
+      '#timezone' => $this->slots->getClinicTimeZone()->getName(),
       '#legend' => array_map(fn(AppointmentStatus $s) => ['status' => $s->value, 'label' => $s->label()], [
         AppointmentStatus::Pending,
         AppointmentStatus::Confirmed,
@@ -91,16 +94,24 @@ class CalendarController extends ControllerBase {
       ];
     }
     else {
-      $week = $this->calendarBuilder->week($doctor, $date, $destination);
-      $build['#week'] = $week;
+      // The list and the week grid show the same Monday-to-Sunday week.
+      if ($mode === 'week') {
+        $week = $this->calendarBuilder->week($doctor, $date, $destination);
+        $build['#week'] = $week;
+      }
+      else {
+        $week = $this->calendarBuilder->agenda($doctor, $date, $destination);
+        $build['#agenda'] = $week;
+      }
       $build['#period'] = $week['start']->format('j M') . ' - ' . $week['end']->format('j M Y');
       $build['#nav'] = [
-        'prev' => $this->link('week', $week['start']->modify('-7 days')->format('Y-m-d')),
-        'next' => $this->link('week', $week['start']->modify('+7 days')->format('Y-m-d')),
-        'today' => $this->link('week'),
+        'prev' => $this->link($mode, $week['start']->modify('-7 days')->format('Y-m-d')),
+        'next' => $this->link($mode, $week['start']->modify('+7 days')->format('Y-m-d')),
+        'today' => $this->link($mode),
       ];
     }
     $build['#nav'] += [
+      'list' => $this->link('list', $date->format('Y-m-d')),
       'week' => $this->link('week', $date->format('Y-m-d')),
       'month' => $this->link('month', $date->format('Y-m-d')),
     ];

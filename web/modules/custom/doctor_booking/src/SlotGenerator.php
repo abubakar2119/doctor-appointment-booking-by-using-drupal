@@ -192,10 +192,13 @@ class SlotGenerator {
   /**
    * Slots defined by the weekly schedule for the day, before any filtering.
    *
+   * Nothing is removed here: past, booked and time-off slots are all included.
+   * The calendar list shows them with their state; freeSlots() filters them.
+   *
    * @return array
    *   [start, end] pairs of \DateTimeImmutable, keyed by "H:i".
    */
-  protected function scheduleSlots(NodeInterface $doctor, \DateTimeImmutable $dayStart): array {
+  public function scheduleSlots(NodeInterface $doctor, \DateTimeImmutable $dayStart): array {
     $step = $this->slotMinutes($doctor);
     $slots = [];
     foreach ($this->workingBlocks($doctor, $dayStart) as [$from, $to]) {

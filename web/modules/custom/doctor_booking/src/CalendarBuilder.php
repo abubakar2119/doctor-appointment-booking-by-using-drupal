@@ -9,7 +9,7 @@ use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 
 /**
- * Builds the data behind the doctor calendar (week grid and month overview).
+ * Builds the data behind the doctor calendar (slot list, week grid and month).
  *
  * Pure data: the template and CSS decide how it looks. Everything is in the
  * clinic time zone. Cancelled appointments are left out because they no longer
@@ -44,6 +44,142 @@ class CalendarBuilder {
       ->setTimezone($this->slots->getClinicTimeZone())
       ->setTime(0, 0);
     return $day->modify('-' . ((int) $day->format('N') - 1) . ' days');
+  }
+
+  /**
+   * Builds one week as a list: a table of time slots for each day.
+   *
+   * Every slot of the weekly schedule is a row, so free slots are visible too,
+   * not only the booked ones. A slot holds one appointment, so "slots
+   * available" is 1 (free) or 0 (booked or on time off). Slots that have
+   * already passed without an appointment, and days without any rows, are
+   * left out.
+   *
+   * @param \Drupal\node\NodeInterface $doctor
+   *   A "doctor" node.
+   * @param \DateTimeInterface $anyDay
+   *   Any day of the wanted week.
+   * @param string $destination
+   *   Where appointment links should return to after editing.
+   *
+   * @return array
+   *   Keys: "start" and "end" (first and last day of the week) and "days": the
+   *   days that have rows, each with date, heading, is_today, free (number of
+   *   free slots) and rows. A row has time_range, state (free, booked or
+   *   off), available (0 or 1), total (1), outside (an appointment outside the
+   *   working hours) and appointment (NULL or the appointment item).
+   */
+  public function agenda(NodeInterface $doctor, \DateTimeInterface $anyDay, string $destination = ''): array {
+    $start = $this->weekStart($anyDay);
+    $end = $start->modify('+7 days');
+    $byDay = $this->appointmentsByDay($doctor, $start, $end, $destination);
+    $now = $this->slots->now();
+
+    $days = [];
+    for ($i = 0; $i < 7; $i++) {
+      $day = $start->modify("+{$i} days");
+      $key = $day->format('Y-m-d');
+      $rows = $this->agendaRows($doctor, $day, $byDay[$key] ?? [], $now);
+      if (!$rows) {
+        continue;
+      }
+      $days[] = [
+        'date' => $key,
+        'heading' => $day->format('D, M j Y'),
+        'is_today' => $now->format('Y-m-d') === $key,
+        'free' => count(array_filter($rows, fn(array $row) => $row['state'] === 'free')),
+        'rows' => $rows,
+      ];
+    }
+
+    return ['start' => $start, 'end' => $end->modify('-1 day'), 'days' => $days];
+  }
+
+  /**
+   * The rows of one day in the list: schedule slots plus stray appointments.
+   *
+   * @param \Drupal\node\NodeInterface $doctor
+   *   A "doctor" node.
+   * @param \DateTimeImmutable $day
+   *   The day, at 00:00 clinic time.
+   * @param array $appointments
+   *   The day's appointment items, from appointmentsByDay().
+   * @param \DateTimeImmutable $now
+   *   The current moment.
+   *
+   * @return array
+   *   Rows sorted by start time, see agenda().
+   */
+  protected function agendaRows(NodeInterface $doctor, \DateTimeImmutable $day, array $appointments, \DateTimeImmutable $now): array {
+    $off = $this->slots->timeOffIntervals($doctor, $day, $day->modify('+1 day'));
+    $rows = [];
+    $placed = [];
+
+    foreach ($this->slots->scheduleSlots($doctor, $day) as [$from, $to]) {
+      $fromMin = $this->clock($from);
+      $toMin = $this->clock($to, $day);
+
+      $appointment = NULL;
+      foreach ($appointments as $index => $candidate) {
+        if ($candidate['start_min'] < $toMin && $candidate['end_min'] > $fromMin) {
+          $appointment = $candidate;
+          $placed[$index] = TRUE;
+          break;
+        }
+      }
+
+      // A slot that passed without a booking tells the doctor nothing; leaving
+      // it out keeps today and past days short.
+      if (!$appointment && $to <= $now) {
+        continue;
+      }
+
+      $state = 'free';
+      if ($appointment) {
+        $state = 'booked';
+      }
+      elseif (array_filter($off, fn(array $o) => $o[0] < $to && $o[1] > $from)) {
+        $state = 'off';
+      }
+      $rows[] = $this->agendaRow($fromMin, $from->format('H:i') . '-' . $to->format('H:i'), $state, $appointment);
+    }
+
+    // An appointment that fits no slot (the schedule changed after it was
+    // booked) must still show up, or the doctor would not see the patient.
+    foreach ($appointments as $index => $appointment) {
+      if (!isset($placed[$index])) {
+        $rows[] = $this->agendaRow($appointment['start_min'], $appointment['time_range'], 'booked', $appointment, TRUE);
+      }
+    }
+
+    usort($rows, fn(array $a, array $b) => $a['sort'] <=> $b['sort']);
+    return $rows;
+  }
+
+  /**
+   * One row of the list.
+   *
+   * @param int $sort
+   *   Minutes since midnight, to order the rows.
+   * @param string $timeRange
+   *   For example "09:00-09:30".
+   * @param string $state
+   *   One of free, booked or off.
+   * @param array|null $appointment
+   *   The appointment item of a booked row.
+   * @param bool $outside
+   *   TRUE for an appointment outside the working hours.
+   */
+  protected function agendaRow(int $sort, string $timeRange, string $state, ?array $appointment, bool $outside = FALSE): array {
+    return [
+      'sort' => $sort,
+      'time_range' => $timeRange,
+      'state' => $state,
+      'available' => $state === 'free' ? 1 : 0,
+      'total' => 1,
+      'outside' => $outside,
+      'appointment' => $appointment,
+    ];
   }
 
   /**

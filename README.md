@@ -12,12 +12,13 @@ content model that ships as configuration.
   too-far-ahead, already-booked and time-off slots). Two patients can never take
   the same slot.
 - Patients book, see and cancel their own appointments.
-- Doctors see a **list** and a **week/month calendar** of their appointments,
-  confirm them, and edit their own profile and schedule.
+- Doctors see a **list**, and a **calendar** (slot list per day, week grid or
+  month) of their appointments, confirm them, and edit their own profile and
+  schedule.
 - Appointments are private: patients see only their own, doctors only their own
   patients, reception sees all.
 - Email notifications and reminders (no medical detail in any email).
-- Demo data and 62 automated tests included.
+- Demo data and 70 automated tests included.
 
 **Contents**
 
@@ -57,9 +58,15 @@ already booked are simply not offered.
 
 ![Doctor dashboard list of upcoming appointments with a status filter and Confirm/update links](docs/screenshots/dashboard-list.png)
 
-**Doctor: week calendar** (`/doctor-calendar`). White is working hours, grey is
-closed, each coloured block is an appointment (pending, confirmed, completed,
-no-show).
+**Doctor: calendar, slot list** (`/doctor-calendar`, the default view). One
+table per day with every slot: free ones are blue, booked ones show the patient
+and open the appointment.
+
+![Calendar slot list: a heading per day, a Time and Slots Available table, blue Free buttons and coloured Open buttons for booked slots](docs/screenshots/calendar-list.png)
+
+**Doctor: week calendar** (`/doctor-calendar?mode=week`). White is working hours,
+grey is closed, each coloured block is an appointment (pending, confirmed,
+completed, no-show).
 
 ![Week calendar with working hours, closed hours and coloured appointment blocks](docs/screenshots/calendar-week.png)
 
@@ -246,8 +253,10 @@ A good 5-minute tour:
    Dr. Ayesha Khan, pick a date and a free slot, confirm. See it under
    `/my-appointments`, where you can also cancel it.
 2. **As the doctor** (`dr_ayesha`): open `/doctor-dashboard` and confirm the new
-   request. Open the **Calendar** tab (`/doctor-calendar`) for the week grid and
-   the *Month* button for the month overview. Click an appointment to edit it.
+   request. Open the **Calendar** tab (`/doctor-calendar`): it lists every slot of
+   the week day by day (free slots in blue, booked ones with the patient). The
+   *Week* and *Month* buttons switch to the time grid and the month overview.
+   Click *Open* (or an appointment block) to edit an appointment.
    Open `/my-doctor-profile` to change your availability or add time off.
 3. **Check privacy**: as `patient_omar` you cannot see Sara's appointments; as
    `dr_bilal` you cannot see Dr. Ayesha's patients; a patient opening
@@ -332,7 +341,7 @@ or check the doctor's profile and `/admin/config/services/doctor-booking`.
 | Patient | `/doctor/ID/book` | Pick a date, free slots load via AJAX, confirm |
 | Patient | `/my-appointments` | Own appointments, Cancel link |
 | Doctor | `/doctor-dashboard` | **List** tab: today's and upcoming appointments, filter by status, confirm/update |
-| Doctor | `/doctor-calendar` | **Calendar** tab: week grid (working hours, time off, appointments) and month overview; `?mode=week\|month&date=YYYY-MM-DD` |
+| Doctor | `/doctor-calendar` | **Calendar** tab: slot list per day (default), week grid (working hours, time off, appointments) and month overview; `?mode=list\|week\|month&date=YYYY-MM-DD` |
 | Doctor | `/my-doctor-profile` | Edit own profile, weekly availability and time off (redirects to the edit form) |
 | Reception | `/node/add/doctor`, `/node/add/appointment`, `/admin/content` | Manage doctors and any appointment |
 | Admin | `/admin/config/services/doctor-booking` | Booking window, notice, cancel cut-off, reminders, auto-confirm |
@@ -353,12 +362,12 @@ web/modules/custom/doctor_booking/
   src/BookingManager.php the ONLY writer of bookings; re-checks the slot under a per-doctor
                          lock so two patients cannot take the same slot
   src/Notifier.php       emails (no medical detail is ever put in a mail)
-  src/CalendarBuilder.php  week/month data for the doctor calendar (no markup)
+  src/CalendarBuilder.php  slot list, week and month data for the doctor calendar (no markup)
   src/Hook/              node grants (privacy), appointment lifecycle, mail texts
   src/Form/              booking form (AJAX slots), cancel confirmation, settings
   src/Plugin/QueueWorker reminder sender (filled by cron)
   css/, templates/       calendar look (plain CSS, no CDN or JavaScript library)
-  tests/                 62 kernel tests
+  tests/                 70 kernel tests
 scripts/seed_demo.php    demo data (doctors, users, ~25 appointments around today; safe to re-run)
 config/sync/             exported site configuration (see the note in section 5)
 ```
@@ -379,9 +388,13 @@ automatically. Link a doctor's login to a profile on the profile's edit form
 (reception/admin).
 
 **Doctor calendar.** The *Calendar* tab next to the dashboard list shows the
-logged-in doctor's own appointments. *Week* is a time grid: white = working
-hours, grey = closed, hatched = time off, one coloured block per appointment
-(pending / confirmed / completed / no-show; cancelled ones are hidden).
+logged-in doctor's own appointments. *List* (the default) is a table of time
+slots per day, in the style of a booking calendar: *Slots available* is 1/1 for
+a free slot and 0/1 for a booked one or one on time off. Slots that passed
+without a booking are not listed, and days without slots are skipped. *Week* is
+a time grid: white = working hours, grey = closed, hatched = time off, one
+coloured block per appointment (pending / confirmed / completed / no-show;
+cancelled ones are hidden).
 *Month* lists the appointments per day and links each day to its week. Clicking
 an appointment opens its edit form and returns to the same calendar view
 afterwards. The calendar loads appointments with an access check, so node
@@ -409,7 +422,7 @@ production).
 ## 9. Tests and code style
 
 ```bash
-# All 62 tests (with DDEV)
+# All 70 tests (with DDEV)
 ddev exec "SIMPLETEST_DB=mysql://db:db@db/db BROWSERTEST_OUTPUT_DIRECTORY=/tmp vendor/bin/phpunit -c web/core web/modules/custom/doctor_booking/tests"
 
 # Coding standards (must print nothing)

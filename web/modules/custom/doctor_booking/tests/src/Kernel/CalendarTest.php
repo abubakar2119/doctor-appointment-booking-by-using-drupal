@@ -335,12 +335,26 @@ class CalendarTest extends DoctorBookingKernelTestBase {
     // Each day cell links to that day's week.
     $this->assertSame('/doctor-calendar?mode=week&date=2026-11-30', $build['#month']['weeks'][0][0]['url']);
 
-    $build = $this->calendar(['date' => '2026-12-23']);
-    $this->assertSame('week', $build['#mode'], 'week is the default');
+    $build = $this->calendar(['mode' => 'week', 'date' => '2026-12-23']);
+    $this->assertSame('week', $build['#mode']);
     $this->assertSame('21 Dec - 27 Dec 2026', $build['#period']);
     $this->assertSame('/doctor-calendar?mode=week&date=2026-12-14', $build['#nav']['prev']);
     $this->assertSame('/doctor-calendar?mode=week&date=2026-12-28', $build['#nav']['next']);
+    $this->assertSame('/doctor-calendar?mode=week', $build['#nav']['today']);
+    $this->assertSame('/doctor-calendar?mode=list&date=2026-12-23', $build['#nav']['list']);
     $this->assertSame('/doctor-calendar?mode=month&date=2026-12-23', $build['#nav']['month']);
+    $this->assertArrayNotHasKey('#agenda', $build);
+
+    $build = $this->calendar(['date' => '2026-12-23']);
+    $this->assertSame('list', $build['#mode'], 'the slot list is the default');
+    $this->assertSame('21 Dec - 27 Dec 2026', $build['#period']);
+    $this->assertSame('/doctor-calendar?mode=list&date=2026-12-14', $build['#nav']['prev']);
+    $this->assertSame('/doctor-calendar?mode=list&date=2026-12-28', $build['#nav']['next']);
+    $this->assertSame('/doctor-calendar?mode=list', $build['#nav']['today']);
+    $this->assertSame('/doctor-calendar?mode=week&date=2026-12-23', $build['#nav']['week']);
+    $this->assertSame('/doctor-calendar?mode=month&date=2026-12-23', $build['#nav']['month']);
+    $this->assertArrayHasKey('days', $build['#agenda']);
+    $this->assertArrayNotHasKey('#week', $build);
 
     $this->assertContains('doctor_booking/calendar', $build['#attached']['library']);
   }
@@ -357,7 +371,7 @@ class CalendarTest extends DoctorBookingKernelTestBase {
     $slots = $this->container->get('doctor_booking.slot_generator');
     $expected = $this->builder()->weekStart($slots->now())->format('j M');
     $build = $this->calendar($query);
-    $this->assertSame('week', $build['#mode']);
+    $this->assertSame('list', $build['#mode']);
     $this->assertStringStartsWith($expected . ' - ', (string) $build['#period']);
   }
 
@@ -477,6 +491,246 @@ class CalendarTest extends DoctorBookingKernelTestBase {
     $html = (string) $this->container->get('renderer')->renderInIsolation($build);
     $this->assertSame(3, substr_count($html, 'dbk-cal__chip '), 'three chips');
     $this->assertStringContainsString('+2 more', $html);
+  }
+
+  /**
+   * Tests every schedule slot is a row, with free and booked told apart.
+   */
+  public function testAgendaListsEverySlotWithItsState(): void {
+    $monday = $this->futureMonday();
+    $drUser = $this->createUser('dr_a', ['doctor']);
+    $doctor = $this->createDoctor([[1, '09:00', '11:00']], 30, $drUser);
+    $sara = $this->createUser('sara', ['patient']);
+    $this->container->get('doctor_booking.booking_manager')->book($doctor, $sara, $monday->setTime(9, 30));
+    $this->container->get('current_user')->setAccount($drUser);
+
+    $agenda = $this->builder()->agenda($doctor, $monday->modify('+3 days'), '/doctor-calendar?mode=list');
+
+    $this->assertSame($monday->format('Y-m-d'), $agenda['start']->format('Y-m-d'));
+    $this->assertSame($monday->modify('+6 days')->format('Y-m-d'), $agenda['end']->format('Y-m-d'));
+    $this->assertCount(1, $agenda['days'], 'only Monday has slots');
+    $day = $agenda['days'][0];
+    $this->assertSame($monday->format('Y-m-d'), $day['date']);
+    $this->assertSame($monday->format('D, M j Y'), $day['heading']);
+    $this->assertFalse($day['is_today']);
+    $this->assertSame(3, $day['free']);
+
+    $this->assertSame(['09:00-09:30', '09:30-10:00', '10:00-10:30', '10:30-11:00'], array_column($day['rows'], 'time_range'));
+    $this->assertSame(['free', 'booked', 'free', 'free'], array_column($day['rows'], 'state'));
+    $this->assertSame([1, 0, 1, 1], array_column($day['rows'], 'available'));
+    $this->assertSame([1, 1, 1, 1], array_column($day['rows'], 'total'));
+
+    $booked = $day['rows'][1];
+    $this->assertSame('sara', $booked['appointment']['patient']);
+    $this->assertSame('pending', $booked['appointment']['status']);
+    $this->assertFalse($booked['outside']);
+    $this->assertStringContainsString('/edit', $booked['appointment']['url']);
+    $this->assertStringContainsString('destination=', $booked['appointment']['url']);
+    $this->assertNull($day['rows'][0]['appointment']);
+  }
+
+  /**
+   * Tests passed slots are left out, unless booked, and time off is marked.
+   */
+  public function testAgendaLeavesOutPastSlotsAndMarksTimeOff(): void {
+    $slots = $this->container->get('doctor_booking.slot_generator');
+    $future = $this->futureMonday();
+    $past = $this->builder()->weekStart($slots->now())->modify('-14 days');
+    $doctor = $this->createDoctor([[1, '09:00', '10:00']], 30, NULL, [
+      [$slots->toStorage($future->setTime(9, 30)), $slots->toStorage($future->setTime(10, 0))],
+    ]);
+
+    $this->assertSame([], $this->builder()->agenda($doctor, $past)['days'], 'unused past slots are not listed');
+
+    // A past appointment is history the doctor may want to see, so it stays.
+    $staff = $this->createUser('reception', ['receptionist']);
+    $sara = $this->createUser('sara', ['patient']);
+    $start = $past->setTime(9, 0);
+    Node::create([
+      'type' => 'appointment',
+      'title' => 'History',
+      'field_doctor' => $doctor->id(),
+      'field_patient' => $sara->id(),
+      'field_start' => $slots->toStorage($start),
+      'field_end' => $slots->toStorage($start->modify('+30 minutes')),
+      'field_status' => 'completed',
+    ])->save();
+    $this->container->get('current_user')->setAccount($staff);
+    $pastDay = $this->builder()->agenda($doctor, $past)['days'][0];
+    $this->assertSame(['09:00-09:30'], array_column($pastDay['rows'], 'time_range'));
+    $this->assertSame(['booked'], array_column($pastDay['rows'], 'state'));
+    $this->assertSame(0, $pastDay['free']);
+
+    $futureDay = $this->builder()->agenda($doctor, $future)['days'][0];
+    $this->assertSame(['free', 'off'], array_column($futureDay['rows'], 'state'));
+    $this->assertSame([1, 0], array_column($futureDay['rows'], 'available'));
+    $this->assertSame(1, $futureDay['free']);
+  }
+
+  /**
+   * Tests today is flagged.
+   */
+  public function testAgendaFlagsToday(): void {
+    $slots = $this->container->get('doctor_booking.slot_generator');
+    $doctor = $this->createAlwaysOpenDoctor();
+    $staff = $this->createUser('reception', ['receptionist']);
+    $sara = $this->createUser('sara', ['patient']);
+    // An appointment at the start of today keeps today in the list whatever
+    // the time of day (slots that already passed are not listed).
+    $start = $slots->now()->setTime(0, 0);
+    Node::create([
+      'type' => 'appointment',
+      'title' => 'Early',
+      'field_doctor' => $doctor->id(),
+      'field_patient' => $sara->id(),
+      'field_start' => $slots->toStorage($start),
+      'field_end' => $slots->toStorage($start->modify('+30 minutes')),
+      'field_status' => 'confirmed',
+    ])->save();
+    $this->container->get('current_user')->setAccount($staff);
+
+    $days = $this->builder()->agenda($doctor, $slots->now())['days'];
+    $flags = array_column($days, 'is_today', 'date');
+    $this->assertSame([$start->format('Y-m-d')], array_keys(array_filter($flags)));
+  }
+
+  /**
+   * Tests an appointment outside the working hours still has a row.
+   */
+  public function testAgendaShowsAppointmentsOutsideTheSchedule(): void {
+    $monday = $this->futureMonday();
+    $doctor = $this->createDoctor([[1, '09:00', '10:00']]);
+    $staff = $this->createUser('reception', ['receptionist']);
+    $sara = $this->createUser('sara', ['patient']);
+    $slots = $this->container->get('doctor_booking.slot_generator');
+    // Stored directly; booking would refuse this time.
+    $start = $monday->setTime(14, 0);
+    Node::create([
+      'type' => 'appointment',
+      'title' => 'Late',
+      'field_doctor' => $doctor->id(),
+      'field_patient' => $sara->id(),
+      'field_start' => $slots->toStorage($start),
+      'field_end' => $slots->toStorage($start->modify('+30 minutes')),
+      'field_status' => 'confirmed',
+    ])->save();
+    // And one on a Tuesday, a day without any working hours.
+    $tuesday = $monday->modify('+1 day')->setTime(9, 0);
+    Node::create([
+      'type' => 'appointment',
+      'title' => 'Tuesday',
+      'field_doctor' => $doctor->id(),
+      'field_patient' => $sara->id(),
+      'field_start' => $slots->toStorage($tuesday),
+      'field_end' => $slots->toStorage($tuesday->modify('+30 minutes')),
+      'field_status' => 'pending',
+    ])->save();
+    $this->container->get('current_user')->setAccount($staff);
+
+    $days = $this->builder()->agenda($doctor, $monday)['days'];
+    $this->assertSame([$monday->format('Y-m-d'), $tuesday->format('Y-m-d')], array_column($days, 'date'));
+
+    $rows = $days[0]['rows'];
+    $this->assertSame(['09:00-09:30', '09:30-10:00', '14:00-14:30'], array_column($rows, 'time_range'));
+    $this->assertSame(['free', 'free', 'booked'], array_column($rows, 'state'));
+    $this->assertTrue($rows[2]['outside']);
+    $this->assertSame('sara', $rows[2]['appointment']['patient']);
+    $this->assertFalse($rows[0]['outside']);
+
+    $this->assertCount(1, $days[1]['rows']);
+    $this->assertTrue($days[1]['rows'][0]['outside']);
+    $this->assertSame(0, $days[1]['free']);
+  }
+
+  /**
+   * Tests cancelled appointments free their slot again in the list.
+   */
+  public function testAgendaFreesCancelledSlots(): void {
+    $monday = $this->futureMonday();
+    $drUser = $this->createUser('dr_a', ['doctor']);
+    $doctor = $this->createDoctor([[1, '09:00', '10:00']], 30, $drUser);
+    $sara = $this->createUser('sara', ['patient']);
+    $manager = $this->container->get('doctor_booking.booking_manager');
+    $appointment = $manager->book($doctor, $sara, $monday->setTime(9, 0));
+    $manager->cancel($appointment);
+    $this->container->get('current_user')->setAccount($drUser);
+
+    $day = $this->builder()->agenda($doctor, $monday)['days'][0];
+    $this->assertSame(['free', 'free'], array_column($day['rows'], 'state'));
+  }
+
+  /**
+   * Tests the list only names patients the viewer may see.
+   */
+  public function testAgendaAccessControl(): void {
+    $monday = $this->futureMonday();
+    $drA = $this->createUser('dr_a', ['doctor']);
+    $drB = $this->createUser('dr_b', ['doctor']);
+    $sara = $this->createUser('sara', ['patient']);
+    $omar = $this->createUser('omar', ['patient']);
+    $doctor = $this->createDoctor([[1, '09:00', '10:00']], 30, $drA);
+    $manager = $this->container->get('doctor_booking.booking_manager');
+    $manager->book($doctor, $sara, $monday->setTime(9, 0));
+    $manager->book($doctor, $omar, $monday->setTime(9, 30));
+
+    $patientsFor = function ($account) use ($doctor, $monday): array {
+      $this->container->get('current_user')->setAccount($account);
+      $rows = $this->builder()->agenda($doctor, $monday)['days'][0]['rows'];
+      return array_map(fn(array $row) => $row['appointment']['patient'] ?? NULL, $rows);
+    };
+
+    $this->assertSame(['sara', 'omar'], $patientsFor($drA));
+    $this->assertSame(['sara', NULL], $patientsFor($sara), 'a patient never sees another patient');
+    $this->assertSame([NULL, NULL], $patientsFor($drB));
+  }
+
+  /**
+   * Tests the list renders like a booking calendar, with names escaped.
+   */
+  public function testAgendaRendering(): void {
+    $monday = $this->futureMonday();
+    $drUser = $this->createUser('dr_a', ['doctor']);
+    $doctor = $this->createDoctor([[1, '09:00', '10:30']], 30, $drUser);
+    $evil = $this->createUser('<script>alert(1)</script>', ['patient']);
+    $this->container->get('doctor_booking.booking_manager')->book($doctor, $evil, $monday->setTime(9, 30));
+    $this->container->get('current_user')->setAccount($drUser);
+
+    $build = $this->calendar(['mode' => 'list', 'date' => $monday->format('Y-m-d')]);
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+
+    $this->assertStringContainsString('dbk-cal--list', $html);
+    $this->assertStringContainsString($monday->format('D, M j Y'), $html, 'a heading per day');
+    $this->assertStringContainsString('Slots Available', $html);
+    $this->assertStringContainsString('09:00-09:30', $html);
+    $this->assertStringContainsString('1/1', $html);
+    $this->assertStringContainsString('0/1', $html);
+    $this->assertStringContainsString('dbk-agenda__btn--free', $html);
+    $this->assertStringContainsString('dbk-cal__appt--pending', $html);
+    $this->assertStringContainsString('Asia/Karachi', $html);
+    $this->assertSame(2, substr_count($html, 'dbk-agenda__btn--free'), 'two free slots');
+    $this->assertSame(1, substr_count($html, 'href="/node/'), 'one appointment link');
+    $this->assertStringNotContainsString('<script>alert(1)</script>', $html, 'names are escaped');
+    $this->assertStringContainsString('&lt;script&gt;alert(1)&lt;/script&gt;', $html);
+    // The toolbar offers all three views, with the list marked as current.
+    $this->assertStringContainsString('mode=week', $html);
+    $this->assertStringContainsString('mode=month', $html);
+    $this->assertMatchesRegularExpression('/is-active"[^>]*aria-current="true">List</', $html);
+  }
+
+  /**
+   * Tests a week without any slots says so instead of showing nothing.
+   */
+  public function testAgendaEmptyWeek(): void {
+    $drUser = $this->createUser('dr_a', ['doctor']);
+    $this->createDoctor([], 30, $drUser);
+    $this->container->get('current_user')->setAccount($drUser);
+
+    $build = $this->calendar(['mode' => 'list']);
+    $this->assertSame([], $build['#agenda']['days']);
+    $html = (string) $this->container->get('renderer')->renderInIsolation($build);
+    $this->assertStringContainsString('No working hours or appointments this week.', $html);
+    $this->assertStringContainsString('/my-doctor-profile', $html);
+    $this->assertStringNotContainsString('dbk-agenda__table', $html);
   }
 
   /**

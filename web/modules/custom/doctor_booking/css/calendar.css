@@ -1,6 +1,6 @@
 /**
  * @file
- * Doctor calendar (week grid and month overview).
+ * Doctor calendar (slot list, week grid and month overview).
  *
  * Self-contained: no external fonts, scripts or images. Positions in the week
  * grid come in as minutes (--top, --h, --span); --dbk-scale turns a minute into
@@ -73,6 +73,7 @@
 }
 
 .dbk-cal__btn:focus-visible,
+.dbk-agenda__btn:focus-visible,
 .dbk-cal__appt:focus-visible,
 .dbk-cal__chip:focus-visible,
 .dbk-cal__celldate:focus-visible,
@@ -353,4 +354,133 @@
 .dbk-cal__swatch--off {
   border-color: #8a94a6;
   background: repeating-linear-gradient(45deg, #cfd4dd 0, #cfd4dd 3px, #e4e7ec 3px, #e4e7ec 6px);
+}
+
+/* Slot list --------------------------------------------------------------
+   One table per day: time, slots available, and a button. The button of a
+   booked slot takes the status colours from above (the base rule must not set
+   a border or background colour); free slots and time off are plain labels. */
+
+.dbk-cal--list {
+  max-width: 50rem;
+  margin-inline: auto;
+}
+
+.dbk-agenda__intro {
+  margin: 0 0 1.5rem;
+  color: #3d4350;
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.dbk-agenda__day {
+  margin-bottom: 2rem;
+}
+
+.dbk-agenda__heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  font-size: 1.4rem;
+  line-height: 1.3;
+}
+
+.dbk-agenda__today {
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--dbk-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.dbk-agenda__table {
+  width: 100%;
+  margin: 0;
+  border-collapse: collapse;
+}
+
+.dbk-agenda__table th {
+  padding: 0.5rem 0.5rem 0.75rem 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+.dbk-agenda__table td {
+  padding: 0.6rem 0.5rem 0.6rem 0;
+  font-size: 0.875rem;
+  vertical-align: middle;
+}
+
+.dbk-agenda__time {
+  width: 34%;
+  white-space: nowrap;
+}
+
+.dbk-agenda__avail {
+  width: 40%;
+  line-height: 1.35;
+}
+
+.dbk-agenda__who {
+  display: block;
+  color: #3d4350;
+  font-size: 0.8rem;
+}
+
+.dbk-agenda__action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Unavailable slots are dimmed, like the "0/2" row of a booking calendar. */
+.dbk-agenda__row--off {
+  color: #5b6270;
+}
+
+.dbk-agenda__btn {
+  display: inline-block;
+  min-width: 5.5rem;
+  padding: 0.35rem 0.9rem;
+  border-width: 1px;
+  border-style: solid;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  text-decoration: none;
+}
+
+a.dbk-agenda__btn:hover {
+  filter: brightness(0.95);
+}
+
+.dbk-agenda__btn--free {
+  border-color: #1a6aa8;
+  background: #fff;
+  color: #1a6aa8;
+}
+
+.dbk-agenda__btn--muted {
+  border-color: #8a94a6;
+  background: #fff;
+  color: #5b6270;
+}
+
+.dbk-agenda__empty {
+  padding: 1.5rem 0;
+  color: #3d4350;
+}
+
+@media (max-width: 30rem) {
+  .dbk-agenda__time,
+  .dbk-agenda__avail {
+    width: auto;
+  }
 }

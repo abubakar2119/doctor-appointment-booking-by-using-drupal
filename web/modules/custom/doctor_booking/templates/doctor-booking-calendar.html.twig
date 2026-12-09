@@ -1,13 +1,17 @@
 {#
 /**
  * @file
- * Doctor calendar: a week time grid or a month overview.
+ * Doctor calendar: a list of time slots per day, a week time grid or a month
+ * overview.
  *
  * Available variables:
- * - mode: "week" or "month".
+ * - mode: "list", "week" or "month".
  * - period: The date range shown, e.g. "21 Dec - 27 Dec 2026" or "December 2026".
  * - doctor: Name of the doctor.
- * - nav: URLs: prev, next, today, week, month.
+ * - timezone: Name of the clinic time zone.
+ * - nav: URLs: prev, next, today, list, week, month.
+ * - agenda: (list mode) the days that have slots, each with its rows, see
+ *   CalendarBuilder::agenda().
  * - week: (week mode) grid with hour labels and seven days, see CalendarBuilder.
  * - month: (month mode) weekday labels and weeks of day cells.
  * - legend: Appointment statuses [status, label].
@@ -26,12 +30,65 @@
     </div>
     <h2 class="dbk-cal__title">{{ period }}</h2>
     <div class="dbk-cal__group" role="group" aria-label="{{ 'Calendar view'|t }}">
+      <a class="dbk-cal__btn{{ mode == 'list' ? ' is-active' : '' }}" href="{{ nav.list }}"{% if mode == 'list' %} aria-current="true"{% endif %}>{{ 'List'|t }}</a>
       <a class="dbk-cal__btn{{ mode == 'week' ? ' is-active' : '' }}" href="{{ nav.week }}"{% if mode == 'week' %} aria-current="true"{% endif %}>{{ 'Week'|t }}</a>
       <a class="dbk-cal__btn{{ mode == 'month' ? ' is-active' : '' }}" href="{{ nav.month }}"{% if mode == 'month' %} aria-current="true"{% endif %}>{{ 'Month'|t }}</a>
     </div>
   </div>
 
-  {% if mode == 'week' %}
+  {% if mode == 'list' %}
+    <div class="dbk-agenda">
+      <p class="dbk-agenda__intro">
+        {{ 'Your week, day by day: the slots that are still free and the appointments already booked. Open a booked slot to confirm, complete or edit the appointment. Times are in @timezone.'|t({'@timezone': timezone}) }}
+      </p>
+
+      {% for day in agenda.days %}
+        <section class="dbk-agenda__day{{ day.is_today ? ' is-today' : '' }}" aria-labelledby="dbk-day-{{ day.date }}">
+          <h3 class="dbk-agenda__heading" id="dbk-day-{{ day.date }}">
+            {{ day.heading }}
+            {% if day.is_today %}<span class="dbk-agenda__today">{{ 'Today'|t }}</span>{% endif %}
+          </h3>
+          <table class="dbk-agenda__table">
+            <thead>
+              <tr>
+                <th scope="col">{{ 'Time'|t }}</th>
+                <th scope="col">{{ 'Slots Available'|t }}</th>
+                <th scope="col"><span class="visually-hidden">{{ 'Action'|t }}</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in day.rows %}
+                <tr class="dbk-agenda__row dbk-agenda__row--{{ row.state }}">
+                  <td class="dbk-agenda__time">{{ row.time_range }}</td>
+                  <td class="dbk-agenda__avail">
+                    {{ row.available }}/{{ row.total }}
+                    {% if row.appointment %}
+                      <span class="dbk-agenda__who">{{ row.appointment.patient }} &middot; {{ row.appointment.status_label }}{% if row.outside %} &middot; {{ 'outside working hours'|t }}{% endif %}</span>
+                    {% endif %}
+                  </td>
+                  <td class="dbk-agenda__action">
+                    {% if row.appointment %}
+                      <a class="dbk-agenda__btn dbk-cal__appt--{{ row.appointment.status }}" href="{{ row.appointment.url }}"
+                         aria-label="{{ 'Open the appointment of @patient at @time'|t({'@patient': row.appointment.patient, '@time': row.appointment.time}) }}">{{ 'Open'|t }}</a>
+                    {% elseif row.state == 'off' %}
+                      <span class="dbk-agenda__btn dbk-agenda__btn--muted">{{ 'Time off'|t }}</span>
+                    {% else %}
+                      <span class="dbk-agenda__btn dbk-agenda__btn--free">{{ 'Free'|t }}</span>
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </section>
+      {% else %}
+        <p class="dbk-agenda__empty">
+          {{ 'No working hours or appointments this week.'|t }}
+          <a href="{{ path('doctor_booking.my_profile') }}">{{ 'Set your weekly schedule'|t }}</a>.
+        </p>
+      {% endfor %}
+    </div>
+  {% elseif mode == 'week' %}
     <div class="dbk-cal__scroll">
       <div class="dbk-cal__week" style="--span: {{ week.grid.span }}">
         <div class="dbk-cal__corner"></div>
