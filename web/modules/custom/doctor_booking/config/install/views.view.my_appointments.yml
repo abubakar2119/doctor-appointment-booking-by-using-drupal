@@ -9,6 +9,7 @@ dependencies:
     - node.type.appointment
   module:
     - datetime
+    - doctor_booking
     - node
     - options
     - user
@@ -96,21 +97,17 @@ display:
           text: Details
           output_url_as_text: false
           absolute: false
-        nothing:
-          id: nothing
-          table: views
-          field: nothing
+        doctor_booking_cancel_link:
+          id: doctor_booking_cancel_link
+          table: node_field_data
+          field: doctor_booking_cancel_link
           relationship: none
           group_type: group
           admin_label: ''
-          plugin_id: custom
+          plugin_id: doctor_booking_cancel_link
           label: ''
           exclude: false
-          alter:
-            alter_text: true
-            text: Cancel
-            make_link: true
-            path: '/appointment/{{ nid }}/cancel'
+          hide_empty: true
       pager:
         type: mini
         options:
@@ -239,7 +236,7 @@ display:
             field_doctor: field_doctor
             field_status: field_status
             view_node: view_node
-            nothing: nothing
+            doctor_booking_cancel_link: doctor_booking_cancel_link
           default: '-1'
           info:
             field_start:
@@ -250,7 +247,7 @@ display:
               sortable: false
             view_node:
               sortable: false
-            nothing:
+            doctor_booking_cancel_link:
               sortable: false
           override: true
           sticky: false

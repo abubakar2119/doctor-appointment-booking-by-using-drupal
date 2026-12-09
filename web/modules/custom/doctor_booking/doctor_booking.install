@@ -57,3 +57,62 @@ function doctor_booking_update_10001(): void {
     $view->set('display', $displays)->save();
   }
 }
+
+/**
+ * Hides the Cancel link of appointments that can no longer be cancelled.
+ *
+ * "My appointments" had a plain "Cancel" link on every row, also on completed
+ * and past appointments, where the cancel page then refused it. The link is
+ * now a field that applies the cancel rules (BookingManager::canCancel()).
+ */
+function doctor_booking_update_10002(): void {
+  // The field plugin is new: make sure Views can find it before the view is
+  // saved, otherwise the handler would be reported as broken.
+  \Drupal::service('plugin.cache_clearer')->clearCachedDefinitions();
+  \Drupal::service('views.views_data')->clear();
+
+  $view = View::load('my_appointments');
+  if (!$view) {
+    return;
+  }
+  $path = \Drupal::service('extension.list.module')->getPath('doctor_booking');
+  $shipped = Yaml::decode(file_get_contents($path . '/config/install/views.view.my_appointments.yml'));
+  $field = $shipped['display']['default']['display_options']['fields']['doctor_booking_cancel_link'];
+
+  $displays = $view->get('display');
+  $options = &$displays['default']['display_options'];
+  // Replace the old "Cancel" text field in place, keeping its column; a site
+  // that already removed it does not get the link back.
+  if (isset($options['fields']['nothing'])) {
+    $fields = [];
+    foreach ($options['fields'] as $id => $definition) {
+      if ($id === 'nothing') {
+        $fields['doctor_booking_cancel_link'] = $field;
+      }
+      else {
+        $fields[$id] = $definition;
+      }
+    }
+    $options['fields'] = $fields;
+
+    // The table style lists its columns by field name.
+    $style = &$options['style']['options'];
+    foreach (['columns', 'info'] as $key) {
+      if (!isset($style[$key]['nothing'])) {
+        continue;
+      }
+      $renamed = [];
+      foreach ($style[$key] as $id => $value) {
+        if ($id === 'nothing') {
+          $id = 'doctor_booking_cancel_link';
+          // "columns" maps a field to the column it is shown in.
+          $value = $key === 'columns' ? $id : $value;
+        }
+        $renamed[$id] = $value;
+      }
+      $style[$key] = $renamed;
+    }
+    unset($style, $options);
+    $view->set('display', $displays)->save();
+  }
+}

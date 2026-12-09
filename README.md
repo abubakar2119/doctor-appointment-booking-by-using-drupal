@@ -19,7 +19,7 @@ content model that ships as configuration.
 - Appointments are private: patients see only their own, doctors only their own
   patients, reception sees all.
 - Email notifications and reminders (no medical detail in any email).
-- Demo data and 96 automated tests included.
+- Demo data and 104 automated tests included.
 
 **Contents**
 
@@ -61,7 +61,7 @@ Nothing is booked until the patient confirms.
 
 **Patient: my appointments** (`/my-appointments`)
 
-![List of the patient's own appointments with status, Details and Cancel links](docs/screenshots/my-appointments.png)
+![List of the patient's own appointments with status and a Details link; upcoming ones also have Cancel, completed ones do not](docs/screenshots/my-appointments.png)
 
 **Doctor: dashboard list** (`/doctor-dashboard`)
 
@@ -348,7 +348,7 @@ or check the doctor's profile and `/admin/config/services/doctor-booking`.
 | Anyone | `/doctors` | Doctor list, filter by name and specialty, "Book appointment" |
 | Anyone | `/node/ID` (a doctor) | Profile with weekly availability and a Book button |
 | Patient | `/doctor/ID/book` | Week list of slots with Book buttons; `?date=YYYY-MM-DD` picks the week, `&time=HH:MM` opens the confirmation |
-| Patient | `/my-appointments` | Own appointments, Cancel link |
+| Patient | `/my-appointments` | Own appointments; a Cancel link while the appointment can still be cancelled |
 | Doctor | `/doctor-dashboard` | **List** tab: today's and upcoming appointments, filter by status, confirm/update |
 | Doctor | `/doctor-calendar` | **Calendar** tab: slot list per day (default), week grid (working hours, time off, appointments) and month overview; `?mode=list\|week\|month&date=YYYY-MM-DD` |
 | Doctor | `/my-doctor-profile` | Edit own profile, weekly availability and time off (redirects to the edit form) |
@@ -376,7 +376,7 @@ web/modules/custom/doctor_booking/
   src/Form/              booking confirmation, cancel confirmation, settings
   src/Plugin/QueueWorker reminder sender (filled by cron)
   css/, templates/       calendar look (plain CSS, no CDN or JavaScript library)
-  tests/                 96 kernel tests
+  tests/                 104 kernel tests
 scripts/seed_demo.php    demo data (doctors, users, ~25 appointments around today; safe to re-run)
 config/sync/             exported site configuration (see the note in section 5)
 ```
@@ -406,6 +406,13 @@ once more, under a per-doctor lock, when the patient confirms, so a slot that
 was taken or has passed meanwhile is refused and the patient goes back to the
 list. Visitors who are not logged in are sent to log in and then return to the
 same slot.
+
+**Cancelling.** A patient can cancel their own pending or confirmed appointment
+until the cancel cut-off before it starts (default 2 hours); the doctor and
+reception can cancel any upcoming active appointment. The *Cancel* link in
+*My appointments* is a small Views field (`CancelLink`) that asks the same rule
+as the cancel page (`BookingManager::canCancel()`), so completed, no-show,
+past and too-late appointments have no link instead of one that is refused.
 
 **Doctor calendar.** The *Calendar* tab next to the dashboard list shows the
 logged-in doctor's own appointments. *List* (the default) is a table of time
@@ -442,7 +449,7 @@ production).
 ## 9. Tests and code style
 
 ```bash
-# All 96 tests (with DDEV)
+# All 104 tests (with DDEV)
 ddev exec "SIMPLETEST_DB=mysql://db:db@db/db BROWSERTEST_OUTPUT_DIRECTORY=/tmp vendor/bin/phpunit -c web/core web/modules/custom/doctor_booking/tests"
 
 # Coding standards (must print nothing)
