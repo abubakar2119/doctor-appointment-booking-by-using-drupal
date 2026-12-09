@@ -9,7 +9,7 @@ use Drupal\Core\Url;
 use Drupal\node\NodeInterface;
 
 /**
- * Builds the data behind the doctor calendar (slot list, week grid and month).
+ * Builds the data behind the doctor calendar and the patient booking list.
  *
  * Pure data: the template and CSS decide how it looks. Everything is in the
  * clinic time zone. Cancelled appointments are left out because they no longer
@@ -44,6 +44,86 @@ class CalendarBuilder {
       ->setTimezone($this->slots->getClinicTimeZone())
       ->setTime(0, 0);
     return $day->modify('-' . ((int) $day->format('N') - 1) . ' days');
+  }
+
+  /**
+   * Parses a "Y-m-d" value from a URL; anything else (or a silly year) is NULL.
+   *
+   * @param mixed $value
+   *   The raw value, which may be an array when the URL was tampered with.
+   */
+  public function parseDay(mixed $value): ?\DateTimeImmutable {
+    if (!is_string($value)) {
+      return NULL;
+    }
+    $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value, $this->slots->getClinicTimeZone());
+    $errors = \DateTimeImmutable::getLastErrors();
+    if (!$date || ($errors && ($errors['warning_count'] || $errors['error_count']))) {
+      return NULL;
+    }
+    $year = (int) $date->format('Y');
+    return ($year >= 2000 && $year <= 2100) ? $date : NULL;
+  }
+
+  /**
+   * Builds one week of a doctor's slots for the booking list (patients).
+   *
+   * Like agenda(), but for someone who wants to book: every slot that has not
+   * started yet is a row, and a row is either free (bookable) or taken. Who
+   * took a slot is never exposed. The week is clamped to the booking window:
+   * not before the current week, not after the last bookable day.
+   *
+   * @param \Drupal\node\NodeInterface $doctor
+   *   A "doctor" node.
+   * @param \DateTimeInterface $anyDay
+   *   Any day of the wanted week.
+   *
+   * @return array
+   *   Keys: "start" and "end" (first and last day of the week), "has_prev" and
+   *   "has_next" (whether more weeks can be reached) and "days": the days that
+   *   have slots, each with date, heading, is_today, free (number of free
+   *   slots) and rows. A row has time ("H:i"), time_range, free (bool),
+   *   available (0 or 1) and total (1).
+   */
+  public function bookingWeek(NodeInterface $doctor, \DateTimeInterface $anyDay): array {
+    $now = $this->slots->now();
+    $firstWeek = $this->weekStart($now);
+    $lastWeek = $this->weekStart($this->slots->latestBookable());
+    $start = $this->weekStart($anyDay);
+    $start = max($firstWeek, min($start, $lastWeek));
+
+    $days = [];
+    for ($i = 0; $i < 7; $i++) {
+      $day = $start->modify("+{$i} days");
+      $rows = [];
+      foreach ($this->slots->daySlots($doctor, $day) as $slot) {
+        $rows[] = [
+          'time' => $slot['start']->format('H:i'),
+          'time_range' => $slot['start']->format('H:i') . '-' . $slot['end']->format('H:i'),
+          'free' => $slot['free'],
+          'available' => $slot['free'] ? 1 : 0,
+          'total' => 1,
+        ];
+      }
+      if (!$rows) {
+        continue;
+      }
+      $days[] = [
+        'date' => $day->format('Y-m-d'),
+        'heading' => $day->format('D, M j Y'),
+        'is_today' => $now->format('Y-m-d') === $day->format('Y-m-d'),
+        'free' => count(array_filter($rows, fn(array $row) => $row['free'])),
+        'rows' => $rows,
+      ];
+    }
+
+    return [
+      'start' => $start,
+      'end' => $start->modify('+6 days'),
+      'has_prev' => $start > $firstWeek,
+      'has_next' => $start < $lastWeek,
+      'days' => $days,
+    ];
   }
 
   /**

@@ -1,6 +1,7 @@
 /**
  * @file
- * Doctor calendar (slot list, week grid and month overview).
+ * Doctor calendar (slot list, week grid and month overview) and the patient
+ * booking list, which shares the slot list styles.
  *
  * Self-contained: no external fonts, scripts or images. Positions in the week
  * grid come in as minutes (--top, --h, --span); --dbk-scale turns a minute into
@@ -64,6 +65,12 @@
 
 .dbk-cal__btn:hover {
   background: #eef3fb;
+}
+
+.dbk-cal__btn.is-disabled {
+  background: #f3f4f6;
+  color: #8a94a6;
+  cursor: not-allowed;
 }
 
 .dbk-cal__btn.is-active {
@@ -366,6 +373,15 @@
   margin-inline: auto;
 }
 
+.dbk-agenda__details {
+  margin: 0 0 1.25rem;
+  padding: 0;
+  color: #3d4350;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  list-style: none;
+}
+
 .dbk-agenda__intro {
   margin: 0 0 1.5rem;
   color: #3d4350;
@@ -465,6 +481,11 @@ a.dbk-agenda__btn:hover {
   border-color: #1a6aa8;
   background: #fff;
   color: #1a6aa8;
+}
+
+a.dbk-agenda__btn--free:hover {
+  background: #eaf3fb;
+  filter: none;
 }
 
 .dbk-agenda__btn--muted {

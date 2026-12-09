@@ -52,7 +52,7 @@ class CalendarController extends ControllerBase {
     $query = $request->query->all();
     $mode = in_array($query['mode'] ?? NULL, ['week', 'month'], TRUE) ? $query['mode'] : 'list';
     $today = $this->slots->now()->setTime(0, 0);
-    $date = $this->parseDate($query['date'] ?? NULL) ?? $today;
+    $date = $this->calendarBuilder->parseDay($query['date'] ?? NULL) ?? $today;
     // Appointment links bring the doctor back to exactly this view. Built from
     // the parsed values, never from the raw query string.
     $destination = $this->link($mode, $date->format('Y-m-d'));
@@ -127,22 +127,6 @@ class CalendarController extends ControllerBase {
       $query['date'] = $date;
     }
     return Url::fromRoute('doctor_booking.calendar', [], ['query' => $query])->toString();
-  }
-
-  /**
-   * Parses a "Y-m-d" query value; anything else (or a silly year) is ignored.
-   */
-  protected function parseDate(mixed $value): ?\DateTimeImmutable {
-    if (!is_string($value)) {
-      return NULL;
-    }
-    $date = \DateTimeImmutable::createFromFormat('!Y-m-d', $value, $this->slots->getClinicTimeZone());
-    $errors = \DateTimeImmutable::getLastErrors();
-    if (!$date || ($errors && ($errors['warning_count'] || $errors['error_count']))) {
-      return NULL;
-    }
-    $year = (int) $date->format('Y');
-    return ($year >= 2000 && $year <= 2100) ? $date : NULL;
   }
 
 }

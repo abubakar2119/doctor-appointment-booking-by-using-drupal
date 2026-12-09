@@ -97,10 +97,8 @@ class SlotGenerator {
       return [];
     }
 
-    $settings = $this->configFactory->get('doctor_booking.settings');
-    $now = $this->now();
-    $earliest = $now->modify('+' . (int) $settings->get('min_notice_hours') . ' hours');
-    $latest = $now->modify('+' . (int) $settings->get('booking_window_days') . ' days');
+    $earliest = $this->earliestBookable();
+    $latest = $this->latestBookable();
 
     $busy = array_merge(
       $this->bookedIntervals($doctor, $dayStart, $dayEnd),
@@ -120,6 +118,56 @@ class SlotGenerator {
       $free[$key] = $start;
     }
     return $free;
+  }
+
+  /**
+   * The soonest moment a patient may book (now plus the minimum notice).
+   */
+  public function earliestBookable(): \DateTimeImmutable {
+    $hours = (int) $this->configFactory->get('doctor_booking.settings')->get('min_notice_hours');
+    return $this->now()->modify("+{$hours} hours");
+  }
+
+  /**
+   * The last moment a patient may book (now plus the booking window).
+   */
+  public function latestBookable(): \DateTimeImmutable {
+    $days = (int) $this->configFactory->get('doctor_booking.settings')->get('booking_window_days');
+    return $this->now()->modify("+{$days} days");
+  }
+
+  /**
+   * All slots of a doctor on one day that a patient could still care about.
+   *
+   * Used for the booking list: every slot that has not started yet and is
+   * inside the booking window, free or not, so taken slots can be shown as
+   * unavailable. Slots in the past or beyond the window are left out.
+   *
+   * @param \Drupal\node\NodeInterface $doctor
+   *   A "doctor" node.
+   * @param \DateTimeInterface $day
+   *   Any moment on the wanted day; the day is taken in the clinic time zone.
+   *
+   * @return array
+   *   Items with "start" and "end" (\DateTimeImmutable) and "free" (bool),
+   *   in time order.
+   */
+  public function daySlots(NodeInterface $doctor, \DateTimeInterface $day): array {
+    $dayStart = \DateTimeImmutable::createFromInterface($day)
+      ->setTimezone($this->getClinicTimeZone())
+      ->setTime(0, 0);
+    $now = $this->now();
+    $latest = $this->latestBookable();
+    $free = $this->freeSlots($doctor, $dayStart);
+
+    $slots = [];
+    foreach ($this->scheduleSlots($doctor, $dayStart) as $key => [$start, $end]) {
+      if ($start <= $now || $start > $latest) {
+        continue;
+      }
+      $slots[] = ['start' => $start, 'end' => $end, 'free' => isset($free[$key])];
+    }
+    return $slots;
   }
 
   /**

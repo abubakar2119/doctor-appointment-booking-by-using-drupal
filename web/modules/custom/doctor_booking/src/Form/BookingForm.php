@@ -7,6 +7,7 @@ namespace Drupal\doctor_booking\Form;
 use Drupal\Core\Entity\EntityTypeManagerInterface;
 use Drupal\Core\Form\FormBase;
 use Drupal\Core\Form\FormStateInterface;
+use Drupal\Core\Url;
 use Drupal\doctor_booking\BookingManager;
 use Drupal\doctor_booking\SlotGenerator;
 use Drupal\doctor_booking\SlotUnavailableException;
@@ -14,9 +15,10 @@ use Drupal\node\NodeInterface;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 
 /**
- * Patient booking form: pick a date, pick a free slot, confirm.
+ * Confirmation step of a booking: the chosen slot, an optional reason, confirm.
  *
- * Changing the date reloads the list of free slots over AJAX.
+ * The patient picks the slot in the list (BookingController), so the doctor and
+ * the start time arrive as arguments and are never taken from submitted values.
  */
 class BookingForm extends FormBase {
 
@@ -46,65 +48,40 @@ class BookingForm extends FormBase {
 
   /**
    * {@inheritdoc}
+   *
+   * @param array $form
+   *   The form.
+   * @param \Drupal\Core\Form\FormStateInterface $form_state
+   *   The form state.
+   * @param \Drupal\node\NodeInterface|null $doctor
+   *   The "doctor" node being booked.
+   * @param \DateTimeImmutable|null $start
+   *   The chosen slot start, in the clinic time zone.
    */
-  public function buildForm(array $form, FormStateInterface $form_state, ?NodeInterface $doctor = NULL): array {
-    if ($doctor) {
+  public function buildForm(array $form, FormStateInterface $form_state, ?NodeInterface $doctor = NULL, ?\DateTimeImmutable $start = NULL): array {
+    if ($doctor && $start) {
       $form_state->set('doctor_nid', $doctor->id());
+      $form_state->set('start', $start->getTimestamp());
     }
     $doctor = $this->loadDoctor($form_state);
-    $tz = $this->slots->getClinicTimeZone();
-    $today = $this->slots->now()->setTime(0, 0);
-    $window = (int) $this->config('doctor_booking.settings')->get('booking_window_days');
+    $start = $this->chosenStart($form_state);
+    $end = $this->slots->computeEnd($doctor, $start);
 
-    $details = [];
+    $details = [
+      $this->t('Doctor: @doctor', ['@doctor' => $doctor->label()]),
+      $this->t('When: @when', ['@when' => $start->format('l, j F Y') . ', ' . $start->format('g:i A') . ' - ' . $end->format('g:i A')]),
+    ];
     if (!$doctor->get('field_clinic')->isEmpty()) {
       $details[] = $this->t('Clinic: @clinic', ['@clinic' => $doctor->get('field_clinic')->value]);
     }
     if (!$doctor->get('field_fee')->isEmpty()) {
       $details[] = $this->t('Fee: @fee', ['@fee' => $doctor->get('field_fee')->value]);
     }
-    $details[] = $this->t('Appointment length: @min minutes', ['@min' => $this->slots->slotMinutes($doctor)]);
-    $details[] = $this->t('Times are shown in @tz.', ['@tz' => $tz->getName()]);
+    $details[] = $this->t('Times are shown in @tz.', ['@tz' => $this->slots->getClinicTimeZone()->getName()]);
     $form['info'] = [
       '#theme' => 'item_list',
       '#items' => $details,
     ];
-
-    $form['date'] = [
-      '#type' => 'date',
-      '#title' => $this->t('Date'),
-      '#required' => TRUE,
-      '#attributes' => [
-        'min' => $today->format('Y-m-d'),
-        'max' => $today->modify("+{$window} days")->format('Y-m-d'),
-      ],
-      '#ajax' => [
-        'callback' => '::refreshSlots',
-        'wrapper' => 'doctor-booking-slots',
-        'event' => 'change',
-      ],
-      // Changing the date must not complain about the (stale) slot choice.
-      '#limit_validation_errors' => [['date']],
-    ];
-
-    $form['slots'] = [
-      '#type' => 'container',
-      '#attributes' => ['id' => 'doctor-booking-slots'],
-    ];
-    if ($day = $this->selectedDay($form_state)) {
-      $free = $this->slots->freeSlots($doctor, $day);
-      if ($free) {
-        $form['slots']['slot'] = [
-          '#type' => 'radios',
-          '#title' => $this->t('Available times'),
-          '#options' => array_map(static fn(\DateTimeImmutable $s) => $s->format('g:i A'), $free),
-          '#required' => TRUE,
-        ];
-      }
-      else {
-        $form['slots']['none'] = ['#markup' => '<p>' . $this->t('No free times on this day. Please choose another date.') . '</p>'];
-      }
-    }
 
     $form['reason'] = [
       '#type' => 'textarea',
@@ -118,28 +95,12 @@ class BookingForm extends FormBase {
       '#value' => $this->t('Book appointment'),
       '#button_type' => 'primary',
     ];
+    $form['actions']['back'] = [
+      '#type' => 'link',
+      '#title' => $this->t('Choose another time'),
+      '#url' => $this->listUrl($doctor, $start),
+    ];
     return $form;
-  }
-
-  /**
-   * AJAX callback: returns the refreshed slot list.
-   */
-  public function refreshSlots(array &$form, FormStateInterface $form_state): array {
-    return $form['slots'];
-  }
-
-  /**
-   * {@inheritdoc}
-   */
-  public function validateForm(array &$form, FormStateInterface $form_state): void {
-    // The date field refreshes the slot list over AJAX; only the Book button
-    // needs a chosen slot.
-    if (($form_state->getTriggeringElement()['#type'] ?? '') !== 'submit') {
-      return;
-    }
-    if ($form_state->getValue('slot') === NULL || $form_state->getValue('slot') === '') {
-      $form_state->setErrorByName('date', $this->t('Please choose a date and one of the available times.'));
-    }
   }
 
   /**
@@ -147,14 +108,7 @@ class BookingForm extends FormBase {
    */
   public function submitForm(array &$form, FormStateInterface $form_state): void {
     $doctor = $this->loadDoctor($form_state);
-    $day = $this->selectedDay($form_state);
-    $time = (string) $form_state->getValue('slot');
-    $start = $day ? \DateTimeImmutable::createFromFormat('!Y-m-d H:i', $day->format('Y-m-d') . ' ' . $time, $this->slots->getClinicTimeZone()) : FALSE;
-    if (!$start) {
-      $this->messenger()->addError($this->t('That time is not valid.'));
-      $form_state->setRebuild();
-      return;
-    }
+    $start = $this->chosenStart($form_state);
 
     try {
       $this->bookingManager->book($doctor, $this->currentUser(), $start, trim((string) $form_state->getValue('reason')));
@@ -165,8 +119,9 @@ class BookingForm extends FormBase {
       $form_state->setRedirect('view.my_appointments.page_1');
     }
     catch (SlotUnavailableException $e) {
+      // Taken by someone else in the meantime: back to the list of that week.
       $this->messenger()->addError($e->getMessage());
-      $form_state->setRebuild();
+      $form_state->setRedirectUrl($this->listUrl($doctor, $start));
     }
   }
 
@@ -178,14 +133,20 @@ class BookingForm extends FormBase {
   }
 
   /**
-   * The chosen date in the clinic time zone, if valid.
+   * The chosen slot start, in the clinic time zone.
    */
-  protected function selectedDay(FormStateInterface $form_state): ?\DateTimeImmutable {
-    $value = $form_state->getValue('date');
-    if (!is_string($value) || $value === '') {
-      return NULL;
-    }
-    return \DateTimeImmutable::createFromFormat('!Y-m-d', $value, $this->slots->getClinicTimeZone()) ?: NULL;
+  protected function chosenStart(FormStateInterface $form_state): \DateTimeImmutable {
+    return (new \DateTimeImmutable('@' . (int) $form_state->get('start')))
+      ->setTimezone($this->slots->getClinicTimeZone());
+  }
+
+  /**
+   * The slot list of the week containing the chosen slot.
+   */
+  protected function listUrl(NodeInterface $doctor, \DateTimeImmutable $start): Url {
+    return Url::fromRoute('doctor_booking.book', ['node' => $doctor->id()], [
+      'query' => ['date' => $start->format('Y-m-d')],
+    ]);
   }
 
 }

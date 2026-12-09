@@ -11,14 +11,15 @@ content model that ships as configuration.
 - Free time slots generated from the doctor's schedule (minus past, too-soon,
   too-far-ahead, already-booked and time-off slots). Two patients can never take
   the same slot.
-- Patients book, see and cancel their own appointments.
+- Patients pick a free slot from a week list (a **Book** button per slot), and
+  see and cancel their own appointments.
 - Doctors see a **list**, and a **calendar** (slot list per day, week grid or
   month) of their appointments, confirm them, and edit their own profile and
   schedule.
 - Appointments are private: patients see only their own, doctors only their own
   patients, reception sees all.
 - Email notifications and reminders (no medical detail in any email).
-- Demo data and 70 automated tests included.
+- Demo data and 96 automated tests included.
 
 **Contents**
 
@@ -45,10 +46,18 @@ Taken from a local install with the demo data (your dates will differ).
 
 ![Doctor list with name and specialty filters and a Book appointment button](docs/screenshots/doctors.png)
 
-**Patient: pick a date and a free time slot** (`/doctor/1/book`). Slots that are
-already booked are simply not offered.
+**Patient: pick a free time slot** (`/doctor/1/book`). Every upcoming slot of the
+week is listed day by day: free ones have a **Book** button, taken ones say
+*No Slots Available* (who took them is never shown). *Previous* / *Next* move
+between weeks, within the booking window.
 
-![Booking form with a date field and the free time slots of the chosen day](docs/screenshots/book.png)
+![Booking page: a heading per day, a Time and Slots Available table, Book buttons on free slots and No Slots Available on taken ones](docs/screenshots/book.png)
+
+**Patient: confirm** (`/doctor/1/book?date=2026-12-14&time=10:00`). Clicking
+*Book* opens a short confirmation with the chosen time and an optional reason.
+Nothing is booked until the patient confirms.
+
+![Confirmation step showing the doctor, the chosen time, clinic and fee, a reason field and the Book appointment button](docs/screenshots/book-confirm.png)
 
 **Patient: my appointments** (`/my-appointments`)
 
@@ -250,8 +259,8 @@ accounts are for local testing only.)
 A good 5-minute tour:
 
 1. **As a patient** (`patient_sara`): open `/doctors`, click *Book appointment* on
-   Dr. Ayesha Khan, pick a date and a free slot, confirm. See it under
-   `/my-appointments`, where you can also cancel it.
+   Dr. Ayesha Khan, click *Book* on a free slot, add an optional reason and
+   confirm. See it under `/my-appointments`, where you can also cancel it.
 2. **As the doctor** (`dr_ayesha`): open `/doctor-dashboard` and confirm the new
    request. Open the **Calendar** tab (`/doctor-calendar`): it lists every slot of
    the week day by day (free slots in blue, booked ones with the patient). The
@@ -315,7 +324,7 @@ install` (step 3) did not finish. Run it again and watch for errors.
 **The seed script says a role or content type is missing.** Run step 6
 (`drush en doctor_booking`) before step 7.
 
-**A patient sees no free time slots.** Slots exist only when the doctor has
+**A patient sees no Book buttons.** Slots are free only when the doctor has
 weekly availability for that weekday, the date is inside the booking window
 (default 60 days ahead), at least the minimum notice has passed (default 2
 hours), and the slot is not booked or inside a time-off period. Try another day,
@@ -338,7 +347,7 @@ or check the doctor's profile and `/admin/config/services/doctor-booking`.
 |---|---|---|
 | Anyone | `/doctors` | Doctor list, filter by name and specialty, "Book appointment" |
 | Anyone | `/node/ID` (a doctor) | Profile with weekly availability and a Book button |
-| Patient | `/doctor/ID/book` | Pick a date, free slots load via AJAX, confirm |
+| Patient | `/doctor/ID/book` | Week list of slots with Book buttons; `?date=YYYY-MM-DD` picks the week, `&time=HH:MM` opens the confirmation |
 | Patient | `/my-appointments` | Own appointments, Cancel link |
 | Doctor | `/doctor-dashboard` | **List** tab: today's and upcoming appointments, filter by status, confirm/update |
 | Doctor | `/doctor-calendar` | **Calendar** tab: slot list per day (default), week grid (working hours, time off, appointments) and month overview; `?mode=list\|week\|month&date=YYYY-MM-DD` |
@@ -364,10 +373,10 @@ web/modules/custom/doctor_booking/
   src/Notifier.php       emails (no medical detail is ever put in a mail)
   src/CalendarBuilder.php  slot list, week and month data for the doctor calendar (no markup)
   src/Hook/              node grants (privacy), appointment lifecycle, mail texts
-  src/Form/              booking form (AJAX slots), cancel confirmation, settings
+  src/Form/              booking confirmation, cancel confirmation, settings
   src/Plugin/QueueWorker reminder sender (filled by cron)
   css/, templates/       calendar look (plain CSS, no CDN or JavaScript library)
-  tests/                 70 kernel tests
+  tests/                 96 kernel tests
 scripts/seed_demo.php    demo data (doctors, users, ~25 appointments around today; safe to re-run)
 config/sync/             exported site configuration (see the note in section 5)
 ```
@@ -386,6 +395,17 @@ only). If a change leaves already-booked appointments outside the doctor's
 availability, the save shows a warning; those appointments are never removed
 automatically. Link a doctor's login to a profile on the profile's edit form
 (reception/admin).
+
+**Booking.** `/doctor/ID/book` lists the doctor's slots for one week (Monday
+to Sunday) in the style of a booking calendar: a table of *Time* and *Slots
+Available* per day, a **Book** button on every free slot and a grey *No Slots
+Available* on taken ones. Slots that already started or lie beyond the booking
+window are not listed. A Book button links to `?date=...&time=...`, the
+confirmation form. The server checks the slot again when that page opens and
+once more, under a per-doctor lock, when the patient confirms, so a slot that
+was taken or has passed meanwhile is refused and the patient goes back to the
+list. Visitors who are not logged in are sent to log in and then return to the
+same slot.
 
 **Doctor calendar.** The *Calendar* tab next to the dashboard list shows the
 logged-in doctor's own appointments. *List* (the default) is a table of time
@@ -422,7 +442,7 @@ production).
 ## 9. Tests and code style
 
 ```bash
-# All 70 tests (with DDEV)
+# All 96 tests (with DDEV)
 ddev exec "SIMPLETEST_DB=mysql://db:db@db/db BROWSERTEST_OUTPUT_DIRECTORY=/tmp vendor/bin/phpunit -c web/core web/modules/custom/doctor_booking/tests"
 
 # Coding standards (must print nothing)

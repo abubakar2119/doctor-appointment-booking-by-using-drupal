@@ -7,7 +7,7 @@ namespace Drupal\doctor_booking\Hook;
 use Drupal\Core\Hook\Attribute\Hook;
 
 /**
- * Theme registration for the doctor calendar.
+ * Theme registration for the doctor calendar and the patient booking list.
  */
 class CalendarHooks {
 
@@ -30,6 +30,18 @@ class CalendarHooks {
           'legend' => [],
         ],
         'template' => 'doctor-booking-calendar',
+      ],
+      'doctor_booking_slots' => [
+        'variables' => [
+          'period' => '',
+          'nav' => [],
+          'week' => NULL,
+          'clinic' => NULL,
+          'fee' => NULL,
+          'slot_minutes' => 30,
+          'timezone' => '',
+        ],
+        'template' => 'doctor-booking-slots',
       ],
     ];
   }

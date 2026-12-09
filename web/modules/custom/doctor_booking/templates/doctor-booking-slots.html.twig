@@ -1,0 +1,85 @@
+{#
+/**
+ * @file
+ * Booking list: the free and taken time slots of a doctor, day by day.
+ *
+ * Available variables:
+ * - period: The date range shown, e.g. "21 Dec - 27 Dec 2026".
+ * - nav: URLs: prev and next (NULL when there is no earlier or later week the
+ *   patient could book) and today.
+ * - week: The days that have slots, see CalendarBuilder::bookingWeek(). Free
+ *   rows carry the URL of the confirmation step.
+ * - clinic, fee: Optional details of the doctor.
+ * - slot_minutes: Length of one appointment.
+ * - timezone: Name of the clinic time zone.
+ */
+#}
+<div class="dbk-cal dbk-cal--list dbk-cal--booking">
+
+  <ul class="dbk-agenda__details">
+    {% if clinic %}<li>{{ 'Clinic: @clinic'|t({'@clinic': clinic}) }}</li>{% endif %}
+    {% if fee %}<li>{{ 'Fee: @fee'|t({'@fee': fee}) }}</li>{% endif %}
+    <li>{{ 'Appointment length: @minutes minutes'|t({'@minutes': slot_minutes}) }}</li>
+    <li>{{ 'Times are shown in @timezone.'|t({'@timezone': timezone}) }}</li>
+  </ul>
+
+  <div class="dbk-cal__toolbar">
+    <div class="dbk-cal__group" role="group" aria-label="{{ 'Change week'|t }}">
+      {% if nav.prev %}
+        <a class="dbk-cal__btn" href="{{ nav.prev }}" rel="prev">{{ 'Previous'|t }}</a>
+      {% else %}
+        <span class="dbk-cal__btn is-disabled" aria-disabled="true">{{ 'Previous'|t }}</span>
+      {% endif %}
+      <a class="dbk-cal__btn" href="{{ nav.today }}">{{ 'Today'|t }}</a>
+      {% if nav.next %}
+        <a class="dbk-cal__btn" href="{{ nav.next }}" rel="next">{{ 'Next'|t }}</a>
+      {% else %}
+        <span class="dbk-cal__btn is-disabled" aria-disabled="true">{{ 'Next'|t }}</span>
+      {% endif %}
+    </div>
+    <h2 class="dbk-cal__title">{{ period }}</h2>
+  </div>
+
+  <p class="dbk-agenda__intro">
+    {{ 'Choose a free time and click Book. You can add a reason for your visit on the next step; nothing is booked until you confirm.'|t }}
+  </p>
+
+  {% for day in week.days %}
+    <section class="dbk-agenda__day{{ day.is_today ? ' is-today' : '' }}" aria-labelledby="dbk-day-{{ day.date }}">
+      <h3 class="dbk-agenda__heading" id="dbk-day-{{ day.date }}">
+        {{ day.heading }}
+        {% if day.is_today %}<span class="dbk-agenda__today">{{ 'Today'|t }}</span>{% endif %}
+      </h3>
+      <table class="dbk-agenda__table">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'Time'|t }}</th>
+            <th scope="col">{{ 'Slots Available'|t }}</th>
+            <th scope="col"><span class="visually-hidden">{{ 'Action'|t }}</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in day.rows %}
+            <tr class="dbk-agenda__row dbk-agenda__row--{{ row.free ? 'free' : 'taken' }}">
+              <td class="dbk-agenda__time">{{ row.time_range }}</td>
+              <td class="dbk-agenda__avail">{{ row.available }}/{{ row.total }}</td>
+              <td class="dbk-agenda__action">
+                {% if row.free %}
+                  <a class="dbk-agenda__btn dbk-agenda__btn--free" href="{{ row.url }}"
+                     aria-label="{{ 'Book @time on @day'|t({'@time': row.time, '@day': day.heading}) }}">{{ 'Book'|t }}</a>
+                {% else %}
+                  <span class="dbk-agenda__btn dbk-agenda__btn--muted">{{ 'No Slots Available'|t }}</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </section>
+  {% else %}
+    <p class="dbk-agenda__empty">
+      {{ 'This doctor has no times to book in this week. Try another week.'|t }}
+    </p>
+  {% endfor %}
+
+</div>
